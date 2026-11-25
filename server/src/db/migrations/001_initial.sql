@@ -1,0 +1,20 @@
+CREATE TABLE doc_entries (
+	id CHAR(36) NOT NULL PRIMARY KEY,
+	tenant_id BIGINT NOT NULL,
+	agency_id BIGINT NOT NULL,
+	asker_id VARCHAR(64) NOT NULL,
+	session_id BIGINT NULL,
+	author_id VARCHAR(64) NOT NULL,
+	author_name VARCHAR(255) NOT NULL,
+	subject VARCHAR(200) NOT NULL,
+	occurred_on DATE NOT NULL,
+	occurred_at TIME NULL,
+	duration_minutes INT NULL,
+	kind VARCHAR(20) NOT NULL,
+	notes MEDIUMTEXT NOT NULL,
+	visibility VARCHAR(10) NOT NULL,
+	created_at DATETIME(3) NOT NULL,
+	updated_at DATETIME(3) NOT NULL,
+	KEY doc_entries_case (tenant_id, asker_id, occurred_on),
+	KEY doc_entries_stats (tenant_id, kind)
+) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

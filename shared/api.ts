@@ -1,0 +1,51 @@
+/** Shapes of the add-on's own API (`/service/addons/dokumentation/api/...`), shared by server and web. */
+
+export const KINDS = ['chat', 'video', 'onsite', 'mail', 'phone', 'groupchat'] as const;
+export type Kind = (typeof KINDS)[number];
+
+export const VISIBILITIES = ['private', 'agency'] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+
+export const LIMITS = { subject: 200, notes: 20_000, durationMinutes: 24 * 60 } as const;
+
+/** What a counsellor enters for one counselling contact. */
+export interface EntryInput {
+	subject: string;
+	/** `YYYY-MM-DD` */
+	date: string;
+	/** `HH:MM`, or null when the time is not documented. */
+	time: string | null;
+	durationMinutes: number | null;
+	kind: Kind;
+	notes: string;
+	visibility: Visibility;
+}
+
+export interface DocEntry extends EntryInput {
+	id: string;
+	authorId: string;
+	authorName: string;
+	/** Written by the counsellor asking; only the author can change or delete an entry. */
+	mine: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface CaseDocs {
+	entries: DocEntry[];
+	defaultVisibility: Visibility;
+	/** Shared content from the Beratungstools add-on can be inserted. */
+	toolsImport: boolean;
+}
+
+export interface ToolSource {
+	id: string;
+	title: string;
+	lastChangedAt: string | null;
+}
+
+export interface ToolText {
+	id: string;
+	title: string;
+	text: string;
+}

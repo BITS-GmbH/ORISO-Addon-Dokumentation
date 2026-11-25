@@ -1,0 +1,34 @@
+# Local MariaDB for development and the preview (database dokumentation) and the integration
+# tests (dokumentation_test, emptied by every test file): npm run db:up.
+# `docker compose --profile app up --build` also runs the add-on image against it.
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: dokumentation
+      MARIADB_USER: dokumentation
+      MARIADB_PASSWORD: dokumentation
+    ports:
+      - '3308:3306'
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./dev/mariadb-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  addon:
+    profiles: [app]
+    build: .
+    environment:
+      DATABASE_URL: mariadb://dokumentation:dokumentation@mariadb:3306/dokumentation
+      ADDONSERVICE_URL: http://addonservice:8090
+    ports:
+      - '8080:8080'
+    depends_on:
+      mariadb:
+        condition: service_healthy

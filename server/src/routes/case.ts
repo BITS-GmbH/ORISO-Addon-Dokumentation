@@ -1,0 +1,130 @@
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import { KINDS, LIMITS, VISIBILITIES, type CaseDocs, type EntryInput } from '../../../shared/api.ts';
+import { isDay } from '../../../shared/days.ts';
+import { langOf, localized, type Messages } from '../../../shared/i18n/index.ts';
+import { HttpError, type Core } from '../app.ts';
+import { isCounsellor } from '../auth.ts';
+import { APP_ID } from '../core/manifest.ts';
+import { allowsToolsImport, defaultVisibility } from '../core/settings.ts';
+import type { Author } from '../store.ts';
+import { ToolsError } from '../tools.ts';
+
+export const entryBody = z.object({
+	subject: z.string().trim().min(1).max(LIMITS.subject),
+	date: z.string().refine(isDay, 'invalid date'),
+	time: z
+		.string()
+		.regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+		.nullable(),
+	durationMinutes: z.number().int().min(1).max(LIMITS.durationMinutes).nullable(),
+	kind: z.enum(KINDS),
+	notes: z.string().max(LIMITS.notes),
+	visibility: z.enum(VISIBILITIES)
+}) satisfies z.ZodType<EntryInput>;
+
+const langQuery = z.object({ lang: z.string().max(20).optional() });
+
+/**
+ * The documentation of a case. The client and agency come from the token, which the AddonService
+ * only issues with them for a counsellor with access to the session.
+ */
+export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
+	const { store, host, tools } = core;
+
+	const inCase = (request: FastifyRequest): Author => {
+		const { claims } = request;
+		if (!isCounsellor(claims)) {
+			throw new HttpError(403, 'not allowed');
+		}
+		if (!claims.askerId || claims.agencyId === undefined) {
+			throw new HttpError(400, 'no case context');
+		}
+		return {
+			tenantId: claims.tenantId,
+			agencyId: claims.agencyId,
+			askerId: claims.askerId,
+			counsellorId: claims.sub,
+			authorName: claims.username ?? claims.sub,
+			sessionId: claims.sessionId ?? null
+		};
+	};
+
+	const idOf = (request: FastifyRequest) => z.uuid().parse((request.params as { id: string }).id);
+
+	const audit = (request: FastifyRequest, action: string, text: (m: Messages) => string) =>
+		void host.audit(request.claims, {
+			action,
+			appId: APP_ID,
+			subject: 'asker',
+			summary: localized(({ m }) => text(m))
+		});
+
+	app.get('/api/case/entries', async (request): Promise<CaseDocs> => {
+		const reader = inCase(request);
+		const [entries, settings] = await Promise.all([store.entries(reader), core.settings(request.claims)]);
+		return {
+			entries,
+			defaultVisibility: defaultVisibility(settings),
+			toolsImport: tools.available && allowsToolsImport(settings)
+		};
+	});
+
+	app.post('/api/case/entries', async (request, reply) => {
+		const author = inCase(request);
+		const entry = await store.create(author, entryBody.parse(request.body), core.now());
+		audit(request, 'documentation.created', (m) => m.audit.created);
+		return reply.code(201).send(entry);
+	});
+
+	app.put('/api/case/entries/:id', async (request) => {
+		const reader = inCase(request);
+		const entry = await store.update(reader, idOf(request), entryBody.parse(request.body), core.now());
+		if (!entry) {
+			throw new HttpError(404, 'no such entry of yours');
+		}
+		return entry;
+	});
+
+	app.delete('/api/case/entries/:id', async (request, reply) => {
+		const reader = inCase(request);
+		if (!(await store.remove(reader, idOf(request)))) {
+			throw new HttpError(404, 'no such entry of yours');
+		}
+		audit(request, 'documentation.deleted', (m) => m.audit.deleted);
+		return reply.code(204).send();
+	});
+
+	const toolsFor = async (request: FastifyRequest) => {
+		inCase(request);
+		if (!tools.available || !allowsToolsImport(await core.settings(request.claims))) {
+			throw new HttpError(404, 'tools import is off');
+		}
+		return langOf(langQuery.parse(request.query).lang);
+	};
+
+	const relay = async <T>(call: () => Promise<T>): Promise<T> => {
+		try {
+			return await call();
+		} catch (error) {
+			if (error instanceof ToolsError) {
+				throw new HttpError(error.status === 502 ? 502 : 403, error.message);
+			}
+			throw error;
+		}
+	};
+
+	app.get('/api/case/tools', async (request) => {
+		const lang = await toolsFor(request);
+		return { tools: await relay(() => tools.sources(request.claims, lang)) };
+	});
+
+	app.get('/api/case/tools/:tool/text', async (request) => {
+		const lang = await toolsFor(request);
+		const tool = z
+			.string()
+			.regex(/^[a-z-]{1,40}$/)
+			.parse((request.params as { tool: string }).tool);
+		return relay(() => tools.text(request.claims, tool, lang));
+	});
+};
