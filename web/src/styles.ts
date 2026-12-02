@@ -63,6 +63,15 @@ export const CSS = `
 .dk-confirm p { margin: 0; }
 .dk-confirm:focus { outline: none; }
 .dk-confirm__actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+.dk-masterdata { border: 1px solid var(--dk-outline-soft); border-radius: 12px; background: var(--dk-surface-low); }
+.dk-masterdata > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 700; cursor: pointer; }
+.dk-masterdata > summary::-webkit-details-marker { display: none; }
+.dk-masterdata > summary .dk-icon { transition: transform .2s; }
+.dk-masterdata[open] > summary .dk-icon { transform: rotate(180deg); }
+.dk-masterdata__body { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 10px; }
+.dk-masterdata__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 16px; margin: 0; }
+.dk-masterdata__facts dt { font-size: 12px; color: var(--dk-muted); }
+.dk-masterdata__facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .dk-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
 @container (max-width: 420px) { .dk-filters { grid-template-columns: 1fr; } }
 

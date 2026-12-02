@@ -70,3 +70,22 @@ export interface ToolText {
 	title: string;
 	text: string;
 }
+
+/**
+ * The client's master data in the case, as the counsellor's client profile in ORISO shows it.
+ * `age` and `state` are registration codes, read with `consultingType`.
+ */
+export interface ClientProfile {
+	username: string | null;
+	displayName: string | null;
+	topic: string | null;
+	postcode: string | null;
+	age: string | null;
+	state: string | null;
+	consultingType: number | null;
+}
+
+/** `profile` is null when the host does not pass master data (older AddonService, core not reachable). */
+export interface CaseProfile {
+	profile: ClientProfile | null;
+}

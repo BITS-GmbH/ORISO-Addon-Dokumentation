@@ -111,6 +111,19 @@ export const fr: Catalogue = {
 		document: 'Documenter maintenant',
 		dismiss: 'Masquer'
 	},
+	masterData: {
+		title: 'Données de base',
+		username: 'Nom d’utilisateur',
+		displayName: 'Nom affiché',
+		topic: 'Thème',
+		postcode: 'Code postal',
+		age: 'Âge',
+		state: 'Land',
+		under: 'moins de {age}',
+		over: 'plus de {age}',
+		abroad: 'hors d’Allemagne',
+		openProfile: 'Ouvrir le profil complet'
+	},
 	audit: {
 		created: 'Entrée de documentation créée',
 		deleted: 'Entrée de documentation supprimée'

@@ -6,6 +6,10 @@ Beratende dokumentieren im Fall jeden Beratungskontakt: Betreff, Datum, Uhrzeit,
 
 Jeder Eintrag ist entweder privat (nur die Person, die ihn angelegt hat) oder für die Kolleg:innen derselben Beratungsstelle sichtbar. Die Voreinstellung für neue Einträge legt die Einstellung „Neue Einträge für Kolleg:innen der Beratungsstelle sichtbar“ fest; für Teamberatungsstellen einschalten. Ändern oder löschen kann einen Eintrag nur, wer ihn angelegt hat.
 
+## Stammdaten
+
+Oben in der Dokumentation stehen die Stammdaten der ratsuchenden Person, so wie das Profil der ratsuchenden Person in ORISO sie Beratenden zeigt (Benutzername, Thema, Alter, Bundesland und, je nach Beratungsart, Anzeigename und Postleitzahl), dazu ein Link auf das vollständige Profil. Der Bereich lässt sich zuklappen und ist nur zum Lesen. Das Add-on speichert diese Daten nicht. Ältere ORISO-Versionen geben die Stammdaten nicht an Add-ons weiter; dann erscheint nur der Link.
+
 ## Inhalte aus den Beratungstools
 
 Ist auch das Add-on „Beratungstools“ installiert, können Beratende Inhalte, die die ratsuchende Person dort mit der Beratung teilt, in die Beobachtungen übernehmen. Es erscheinen nur Tools, die gerade geteilt sind; die Entscheidung der ratsuchenden Person gilt auch hier. Abschalten lässt sich das mit der Einstellung „Inhalte aus den Beratungstools einfügen“.
@@ -20,7 +24,6 @@ ORISO-Admin zeigt die Zahl der Dokumentationseinträge je Träger, insgesamt und
 
 ## Noch nicht enthalten
 
-- Übersicht der Stammdaten aus der Registrierung (Benutzername, Registrierungsdatum, Alter, Geschlecht, Anliegen, Themen): ORISO gibt diese Daten noch nicht an Add-ons weiter.
 - Dauer und Beratungsart eines Termins in der Erinnerung: ORISO meldet nur, dass und wann ein Termin stattfand.
 - Chatverläufe einfügen und eine Schnittstelle zu Dokumentationsprogrammen wie Patfak.
 

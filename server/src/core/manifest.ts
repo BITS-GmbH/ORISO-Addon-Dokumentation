@@ -20,6 +20,7 @@ export const manifest = () => ({
 	ui: `/ui/${VERSION}/entry.js`,
 	settings: '/schema/settings.json',
 	events: ['user.deleted', 'session.deleted', 'session.interaction'],
+	context: ['client.profile'],
 	stats: [
 		{ id: 'entries', label: localized(({ m }) => m.manifest.statEntries), type: 'count' },
 		...KINDS.map((kind) => ({

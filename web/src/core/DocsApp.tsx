@@ -15,6 +15,7 @@ import { ApiError, docsApi, type DocsApi } from '../api.ts';
 import { useHost, useI18n } from '../host.ts';
 import { BackButton, DangerButton, Pill, useLoad } from '../ui.tsx';
 import { EntryForm } from './EntryForm.tsx';
+import { MasterData } from './MasterData.tsx';
 
 type View =
 	{ type: 'list' } | { type: 'detail'; id: string } | { type: 'form'; id?: string; reminder?: Reminder };
@@ -89,6 +90,7 @@ export function DocsApp() {
 	return (
 		<EntryList
 			docs={docs.data}
+			api={api}
 			onOpen={(id) => setView({ type: 'detail', id })}
 			onNew={() => setView({ type: 'form' })}
 			onDocument={(reminder) => setView({ type: 'form', reminder })}
@@ -157,12 +159,14 @@ function Reminders({
 
 function EntryList({
 	docs,
+	api,
 	onOpen,
 	onNew,
 	onDocument,
 	onDismiss
 }: {
 	docs: CaseDocs;
+	api: DocsApi;
 	onOpen: (id: string) => void;
 	onNew: () => void;
 	onDocument: (reminder: Reminder) => void;
@@ -178,6 +182,7 @@ function EntryList({
 
 	return (
 		<div className="dk-stack">
+			<MasterData api={api} />
 			<div className="dk-row dk-row--between">
 				<Headline level={2}>{m.docs.title}</Headline>
 				<Button onClick={onNew}>{m.docs.newEntry}</Button>

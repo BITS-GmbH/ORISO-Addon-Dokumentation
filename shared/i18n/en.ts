@@ -111,6 +111,19 @@ export const en: Complete = {
 		document: 'Document now',
 		dismiss: 'Hide'
 	},
+	masterData: {
+		title: 'Master data',
+		username: 'Username',
+		displayName: 'Display name',
+		topic: 'Topic',
+		postcode: 'Postcode',
+		age: 'Age',
+		state: 'State',
+		under: 'under {age}',
+		over: 'over {age}',
+		abroad: 'outside Germany',
+		openProfile: 'Open full profile'
+	},
 	audit: {
 		created: 'Documentation entry created',
 		deleted: 'Documentation entry deleted'

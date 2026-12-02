@@ -111,6 +111,19 @@ export const tr: Catalogue = {
 		document: 'Şimdi belgele',
 		dismiss: 'Gizle'
 	},
+	masterData: {
+		title: 'Temel bilgiler',
+		username: 'Kullanıcı adı',
+		displayName: 'Görünen ad',
+		topic: 'Konu',
+		postcode: 'Posta kodu',
+		age: 'Yaş',
+		state: 'Eyalet',
+		under: '{age} yaş altı',
+		over: '{age} yaş üstü',
+		abroad: 'Almanya dışında',
+		openProfile: 'Profilin tamamını aç'
+	},
 	audit: {
 		created: 'Dokümantasyon kaydı oluşturuldu',
 		deleted: 'Dokümantasyon kaydı silindi'

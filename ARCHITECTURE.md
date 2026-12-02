@@ -64,6 +64,20 @@ event is ignored by the unique key. The Träger comes from the service token, no
 - `session.deleted` deletes the session's reminders, `user.deleted` those of a deleted counsellor;
   reminders older than 30 days are deleted when the next interaction arrives.
 
+## Master data
+
+The documentation starts with a collapsible, read-only "Stammdaten" card: the client's master data
+as the counsellor's client profile in ORISO shows it (username, display name, topic, postcode,
+age, state) and a link to that profile (`/sessions/consultant/sessionView/session/<id>/userProfile`).
+
+- The manifest asks for it with `context: ["client.profile"]`; the AddonService then adds
+  `clientProfile` to `/host/context?subject=asker` for a counsellor's token with a session
+  (OpenResilienceInitiative/ORISO-AddonService#6). Without the opt-in, older AddonService versions
+  ignore the field and the card shows only the link.
+- `GET /api/case/profile` passes it on only for the token's session and stores nothing.
+- Age and state are registration codes; the web app reads them like ORISO's profile
+  (`web/src/core/MasterData.tsx`, consulting type 0 age groups, otherwise U25 ages).
+
 ## Statistics
 
 `/stats` returns the number of entries per Träger, in total and per type of counselling, for the
@@ -71,7 +85,5 @@ tiles in ORISO-Admin.
 
 ## Not yet
 
-- Master data from the registration: the host API (`/addons/host/context`) has sessions and
-  counsellors, not the client's registration data.
 - Duration and kind of an appointment in its reminder: `session.interaction` carries neither, and
   the AddonService narrows the payload to ids, type and time.

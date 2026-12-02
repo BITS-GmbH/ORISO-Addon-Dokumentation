@@ -5,7 +5,8 @@ import { createVerifier } from '../src/auth.ts';
 import { NAME } from '../src/core/manifest.ts';
 import { migrate } from '../src/db/migrate.ts';
 import { openPool } from '../src/db/pool.ts';
-import type { Host, HostAudit } from '../src/host.ts';
+import type { Claims } from '../src/auth.ts';
+import type { Host, HostAudit, HostContext } from '../src/host.ts';
 import { Store } from '../src/store.ts';
 import { ToolsError, type ToolsClient } from '../src/tools.ts';
 
@@ -52,6 +53,8 @@ export const tokens = {
 
 export class FakeHost implements Host {
 	settingsValue: Record<string, unknown> | null = {};
+	contextValue: HostContext | null = null;
+	contextSubjects: string[] = [];
 	audits: HostAudit[] = [];
 
 	async settings() {
@@ -60,8 +63,9 @@ export class FakeHost implements Host {
 	async gates() {
 		return null;
 	}
-	async context() {
-		return null;
+	async context(_claims: Claims, subject: 'self' | 'asker') {
+		this.contextSubjects.push(subject);
+		return this.contextValue;
 	}
 	async notify() {
 		return true;

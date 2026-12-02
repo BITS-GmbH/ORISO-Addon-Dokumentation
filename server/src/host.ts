@@ -23,11 +23,15 @@ export interface HostGates {
 	dpa?: { newCounsellingAllowed?: boolean };
 }
 
-/** `GET /host/context`: the sessions of a person with their agency and counsellor. */
+/**
+ * `GET /host/context`: the sessions of a person with their agency and counsellor, and with the
+ * manifest's `context: ['client.profile']` the client profile of a counsellor's case.
+ */
 export interface HostContext {
 	sessions?: Array<{ id?: number; agencyId?: number; consultantId?: string | null; status?: string }>;
 	agencyIds?: number[];
 	consultants?: Array<{ id?: string; username?: string; displayName?: string }>;
+	clientProfile?: unknown;
 }
 
 /** The AddonService host API (ADR-034, section 6), called with the token of the request being handled. */

@@ -111,6 +111,19 @@ export const ru: Catalogue = {
 		document: 'Задокументировать',
 		dismiss: 'Скрыть'
 	},
+	masterData: {
+		title: 'Основные данные',
+		username: 'Имя пользователя',
+		displayName: 'Отображаемое имя',
+		topic: 'Тема',
+		postcode: 'Почтовый индекс',
+		age: 'Возраст',
+		state: 'Федеральная земля',
+		under: 'младше {age}',
+		over: 'старше {age}',
+		abroad: 'за пределами Германии',
+		openProfile: 'Открыть полный профиль'
+	},
 	audit: {
 		created: 'Запись документации создана',
 		deleted: 'Запись документации удалена'

@@ -97,6 +97,19 @@ export const ti: Catalogue = {
 		document: 'ሕጂ ሰንድ',
 		dismiss: 'ሕባእ'
 	},
+	masterData: {
+		title: 'መሰረታዊ ሓበሬታ',
+		username: 'ስም ተጠቃሚ',
+		displayName: 'ዝርአ ስም',
+		topic: 'ኣርእስቲ',
+		postcode: 'ፖስታ ኮድ',
+		age: 'ዕድመ',
+		state: 'ፌደራላዊ ክፍለ ሃገር',
+		under: 'ትሕቲ {age}',
+		over: 'ልዕሊ {age}',
+		abroad: 'ካብ ጀርመን ወጻኢ',
+		openProfile: 'ምሉእ ፕሮፋይል ክፈት'
+	},
 	audit: {
 		created: 'ናይ ሰነድ መእተዊ ተፈጢሩ',
 		deleted: 'ናይ ሰነድ መእተዊ ተደምሲሱ'

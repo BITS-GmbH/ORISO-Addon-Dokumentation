@@ -1,4 +1,4 @@
-import type { CaseDocs, DocEntry, EntryInput, ToolSource, ToolText } from '../../shared/api.ts';
+import type { CaseDocs, CaseProfile, DocEntry, EntryInput, ToolSource, ToolText } from '../../shared/api.ts';
 import type { HostProps } from './host.ts';
 
 export class ApiError extends Error {
@@ -30,6 +30,7 @@ export const docsApi = (api: Call, lang: string) => {
 	const withLang = `?${new URLSearchParams({ lang })}`;
 	return {
 		load: () => request<CaseDocs>(api, '/case/entries'),
+		profile: () => request<CaseProfile>(api, '/case/profile'),
 		create: (input: EntryInput) => request<DocEntry>(api, '/case/entries', 'POST', input),
 		update: (id: string, input: EntryInput) =>
 			request<DocEntry>(api, `/case/entries/${encodeURIComponent(id)}`, 'PUT', input),

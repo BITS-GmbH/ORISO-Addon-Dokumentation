@@ -1,6 +1,13 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { KINDS, LIMITS, VISIBILITIES, type CaseDocs, type EntryInput } from '../../../shared/api.ts';
+import {
+	KINDS,
+	LIMITS,
+	VISIBILITIES,
+	type CaseDocs,
+	type CaseProfile,
+	type EntryInput
+} from '../../../shared/api.ts';
 import { isDay } from '../../../shared/days.ts';
 import { langOf, localized, type Messages } from '../../../shared/i18n/index.ts';
 import { HttpError, type Core } from '../app.ts';
@@ -8,6 +15,7 @@ import { isCounsellor } from '../auth.ts';
 import { APP_ID } from '../core/manifest.ts';
 import { remindersSince } from '../core/reminders.ts';
 import { allowsToolsImport, defaultVisibility } from '../core/settings.ts';
+import { clientProfileOf } from '../profile.ts';
 import type { Author, ReminderOwner } from '../store.ts';
 import { ToolsError } from '../tools.ts';
 
@@ -80,6 +88,12 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 			defaultVisibility: defaultVisibility(settings),
 			toolsImport: tools.available && allowsToolsImport(settings)
 		};
+	});
+
+	app.get('/api/case/profile', async (request): Promise<CaseProfile> => {
+		inCase(request);
+		const context = await host.context(request.claims, 'asker');
+		return { profile: clientProfileOf(context?.clientProfile, request.claims.sessionId) };
 	});
 
 	app.post('/api/case/entries', async (request, reply) => {

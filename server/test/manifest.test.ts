@@ -10,6 +10,7 @@ describe('manifest', () => {
 		expect(value.apps[0]?.slots).toEqual(['consultant.session']);
 		expect(value.stats.map((stat) => stat.id)).toContain('entries.groupchat');
 		expect(value.events).toEqual(['user.deleted', 'session.deleted', 'session.interaction']);
+		expect(value.context).toEqual(['client.profile']);
 	});
 
 	it('keeps the settings within the subset ORISO-Admin renders', () => {

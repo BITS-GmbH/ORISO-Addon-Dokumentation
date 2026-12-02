@@ -115,6 +115,19 @@ export const de = {
 		document: 'Jetzt dokumentieren',
 		dismiss: 'Ausblenden'
 	},
+	masterData: {
+		title: 'Stammdaten',
+		username: 'Benutzername',
+		displayName: 'Anzeigename',
+		topic: 'Thema',
+		postcode: 'Postleitzahl',
+		age: 'Alter',
+		state: 'Bundesland',
+		under: 'unter {age}',
+		over: 'über {age}',
+		abroad: 'außerhalb Deutschlands',
+		openProfile: 'Vollständiges Profil öffnen'
+	},
 	audit: {
 		created: 'Dokumentationseintrag angelegt',
 		deleted: 'Dokumentationseintrag gelöscht'
