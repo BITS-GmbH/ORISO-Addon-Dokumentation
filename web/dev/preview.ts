@@ -105,6 +105,7 @@ app.get('/dev/log', async () => log);
 app.put('/dev/settings', async (request) => Object.assign(settings, request.body));
 app.post('/dev/reset', async () => {
 	await pool.query('DELETE FROM doc_entries');
+	await pool.query('DELETE FROM doc_reminders');
 	log.length = 0;
 	return { ok: true };
 });
@@ -155,6 +156,27 @@ app.post('/dev/sample', async () => {
 			url: '/api/case/entries',
 			headers: { authorization: `Bearer ${token(ROLES[as] ?? {})}` },
 			payload
+		});
+	}
+	const service = token({ sub: 'addonservice', roles: ['addon-service'] });
+	const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+	for (const [interactionType, occurredAt] of [
+		['appointment', hoursAgo(2)],
+		['video_call', hoursAgo(26)]
+	]) {
+		await app.inject({
+			method: 'POST',
+			url: '/events',
+			headers: { authorization: `Bearer ${service}` },
+			payload: {
+				id: `preview-${interactionType}-${occurredAt}`,
+				type: 'session.interaction',
+				occurredAt,
+				sessionId: 4711,
+				agencyId: 1,
+				consultantId: 'preview-counsellor',
+				interactionType
+			}
 		});
 	}
 	return { ok: true };

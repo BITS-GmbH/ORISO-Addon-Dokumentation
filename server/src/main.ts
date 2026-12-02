@@ -21,6 +21,7 @@ const { app } = buildApp({
 	}),
 	host: createHost({ url: `${config.addonServiceUrl}/addons/host` }),
 	tools: createToolsClient({ url: config.toolsUrl }),
+	timeZone: config.timeZone,
 	uiDir: config.uiDir,
 	logger: true
 });

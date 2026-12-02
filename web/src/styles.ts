@@ -123,6 +123,9 @@ export const CSS = `
 .dk-chip:hover:not(:disabled) { border-color: var(--dk-primary); background: var(--dk-primary-soft); }
 .dk-chip:disabled { opacity: .6; cursor: progress; }
 .dk-chip__title { font-weight: 600; }
+.dk-reminders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dk-reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border-radius: 12px; background: var(--dk-primary-soft); border: 1px solid color-mix(in srgb, var(--dk-primary) 25%, transparent); }
+.dk-reminder__text { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 
 `;
 

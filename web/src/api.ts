@@ -34,6 +34,7 @@ export const docsApi = (api: Call, lang: string) => {
 		update: (id: string, input: EntryInput) =>
 			request<DocEntry>(api, `/case/entries/${encodeURIComponent(id)}`, 'PUT', input),
 		remove: (id: string) => request<void>(api, `/case/entries/${encodeURIComponent(id)}`, 'DELETE'),
+		dismiss: (id: string) => request<void>(api, `/case/reminders/${encodeURIComponent(id)}/dismiss`, 'POST'),
 		toolSources: async () => (await request<{ tools: ToolSource[] }>(api, `/case/tools${withLang}`)).tools,
 		toolText: (tool: string) =>
 			request<ToolText>(api, `/case/tools/${encodeURIComponent(tool)}/text${withLang}`)

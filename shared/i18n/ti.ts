@@ -89,6 +89,14 @@ export const ti: Catalogue = {
 		close: 'ዕጾ',
 		lastChanged: 'ናይ መወዳእታ ለውጢ {date}'
 	},
+	reminders: {
+		title: 'ገና ኣይተሰነደን',
+		appointment: 'ቆጸራ {date}, {time}',
+		call: 'ጻውዒት {date}, {time}',
+		video_call: 'ናይ ቪድዮ ጻውዒት {date}, {time}',
+		document: 'ሕጂ ሰንድ',
+		dismiss: 'ሕባእ'
+	},
 	audit: {
 		created: 'ናይ ሰነድ መእተዊ ተፈጢሩ',
 		deleted: 'ናይ ሰነድ መእተዊ ተደምሲሱ'

@@ -19,7 +19,7 @@ export const manifest = () => ({
 	readme: `${DOCS}/README.md`,
 	ui: `/ui/${VERSION}/entry.js`,
 	settings: '/schema/settings.json',
-	events: ['user.deleted'],
+	events: ['user.deleted', 'session.deleted', 'session.interaction'],
 	stats: [
 		{ id: 'entries', label: localized(({ m }) => m.manifest.statEntries), type: 'count' },
 		...KINDS.map((kind) => ({

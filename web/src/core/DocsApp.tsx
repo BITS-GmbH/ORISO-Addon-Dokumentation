@@ -1,14 +1,28 @@
 import { Button, Headline, Notice, Select, Spinner, TextField } from '@oriso/web-kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KINDS, type CaseDocs, type DocEntry, type Kind } from '../../../shared/api.ts';
-import { formatDay, formatMinutes } from '../../../shared/days.ts';
+import {
+	KIND_OF_INTERACTION,
+	KINDS,
+	type CaseDocs,
+	type DocEntry,
+	type EntryInput,
+	type Kind,
+	type Reminder
+} from '../../../shared/api.ts';
+import { formatDay, formatDayMonth, formatMinutes } from '../../../shared/days.ts';
 import type { I18n } from '../../../shared/i18n/index.ts';
 import { ApiError, docsApi, type DocsApi } from '../api.ts';
 import { useHost, useI18n } from '../host.ts';
 import { BackButton, DangerButton, Pill, useLoad } from '../ui.tsx';
 import { EntryForm } from './EntryForm.tsx';
 
-type View = { type: 'list' } | { type: 'detail'; id: string } | { type: 'form'; id?: string };
+type View =
+	{ type: 'list' } | { type: 'detail'; id: string } | { type: 'form'; id?: string; reminder?: Reminder };
+
+const presetOf = (reminder: Reminder): Partial<EntryInput> => {
+	const kind = KIND_OF_INTERACTION[reminder.interactionType];
+	return { date: reminder.date, time: reminder.time, ...(kind ? { kind } : {}) };
+};
 
 /** The documentation of a case (slot `consultant.session`). */
 export function DocsApp() {
@@ -36,6 +50,14 @@ export function DocsApp() {
 		setView(next);
 		void docs.reload();
 	};
+	const dismiss = async (reminder: Reminder) => {
+		try {
+			await api.dismiss(reminder.id);
+		} catch {
+			host.notify({ type: 'error', text: m.common.tryAgain });
+		}
+		void docs.reload();
+	};
 
 	if (view.type === 'form') {
 		const entry = view.id ? entries.find((candidate) => candidate.id === view.id) : undefined;
@@ -44,6 +66,7 @@ export function DocsApp() {
 				api={api}
 				entry={entry}
 				defaults={docs.data}
+				preset={view.reminder ? presetOf(view.reminder) : undefined}
 				onCancel={() => setView(entry ? { type: 'detail', id: entry.id } : { type: 'list' })}
 				onSaved={() => done({ type: 'list' })}
 			/>
@@ -68,6 +91,8 @@ export function DocsApp() {
 			docs={docs.data}
 			onOpen={(id) => setView({ type: 'detail', id })}
 			onNew={() => setView({ type: 'form' })}
+			onDocument={(reminder) => setView({ type: 'form', reminder })}
+			onDismiss={(reminder) => void dismiss(reminder)}
 		/>
 	);
 }
@@ -97,14 +122,51 @@ const matches = (entry: DocEntry, query: string) =>
 	!query ||
 	[entry.subject, entry.notes ?? '', entry.authorName].some((text) => text.toLowerCase().includes(query));
 
+function Reminders({
+	reminders,
+	onDocument,
+	onDismiss
+}: {
+	reminders: Reminder[];
+	onDocument: (reminder: Reminder) => void;
+	onDismiss: (reminder: Reminder) => void;
+}) {
+	const { m, t, lang } = useI18n();
+	return (
+		<ul className="dk-reminders" aria-label={m.reminders.title}>
+			{reminders.map((reminder) => (
+				<li key={reminder.id} className="dk-reminder">
+					<span className="dk-reminder__text">
+						{m.reminders.title}:{' '}
+						{t(m.reminders[reminder.interactionType], {
+							date: formatDayMonth(reminder.date, lang),
+							time: reminder.time
+						})}
+					</span>
+					<span className="dk-row">
+						<Button onClick={() => onDocument(reminder)}>{m.reminders.document}</Button>
+						<Button variant="secondary" onClick={() => onDismiss(reminder)}>
+							{m.reminders.dismiss}
+						</Button>
+					</span>
+				</li>
+			))}
+		</ul>
+	);
+}
+
 function EntryList({
 	docs,
 	onOpen,
-	onNew
+	onNew,
+	onDocument,
+	onDismiss
 }: {
 	docs: CaseDocs;
 	onOpen: (id: string) => void;
 	onNew: () => void;
+	onDocument: (reminder: Reminder) => void;
+	onDismiss: (reminder: Reminder) => void;
 }) {
 	const { m, t, lang } = useI18n();
 	const [query, setQuery] = useState('');
@@ -120,6 +182,9 @@ function EntryList({
 				<Headline level={2}>{m.docs.title}</Headline>
 				<Button onClick={onNew}>{m.docs.newEntry}</Button>
 			</div>
+			{docs.reminders.length > 0 && (
+				<Reminders reminders={docs.reminders} onDocument={onDocument} onDismiss={onDismiss} />
+			)}
 			{docs.entries.length === 0 ? (
 				<p className="dk-muted">{m.docs.empty}</p>
 			) : (

@@ -34,6 +34,8 @@ export interface AppOptions {
 	host: Host;
 	tools: ToolsClient;
 	now?: () => Date;
+	/** Where counsellors work: the day and time of an interaction to remind of. */
+	timeZone?: string;
 	uiDir?: string;
 	logger?: boolean;
 }
@@ -44,6 +46,7 @@ export interface Core {
 	host: Host;
 	tools: ToolsClient;
 	now: () => Date;
+	timeZone: string;
 	settings(claims: Claims): Promise<Settings>;
 }
 
@@ -55,6 +58,7 @@ export const buildApp = (options: AppOptions): { app: FastifyInstance; core: Cor
 		host,
 		tools,
 		now: options.now ?? (() => new Date()),
+		timeZone: options.timeZone ?? 'Europe/Berlin',
 		settings: async (claims) => withDefaults(await host.settings(claims))
 	};
 

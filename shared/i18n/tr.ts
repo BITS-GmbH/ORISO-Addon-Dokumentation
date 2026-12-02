@@ -103,6 +103,14 @@ export const tr: Catalogue = {
 		close: 'Kapat',
 		lastChanged: 'son değişiklik {date}'
 	},
+	reminders: {
+		title: 'Henüz belgelenmedi',
+		appointment: 'Randevu: {date}, {time}',
+		call: 'Arama: {date}, {time}',
+		video_call: 'Görüntülü arama: {date}, {time}',
+		document: 'Şimdi belgele',
+		dismiss: 'Gizle'
+	},
 	audit: {
 		created: 'Dokümantasyon kaydı oluşturuldu',
 		deleted: 'Dokümantasyon kaydı silindi'

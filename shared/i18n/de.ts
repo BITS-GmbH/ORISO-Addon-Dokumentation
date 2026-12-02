@@ -107,6 +107,14 @@ export const de = {
 		close: 'Schließen',
 		lastChanged: 'zuletzt geändert am {date}'
 	},
+	reminders: {
+		title: 'Noch nicht dokumentiert',
+		appointment: 'Termin am {date}, {time}',
+		call: 'Anruf am {date}, {time}',
+		video_call: 'Videoanruf am {date}, {time}',
+		document: 'Jetzt dokumentieren',
+		dismiss: 'Ausblenden'
+	},
 	audit: {
 		created: 'Dokumentationseintrag angelegt',
 		deleted: 'Dokumentationseintrag gelöscht'

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'mariadb';
-import type { DocEntry, EntryInput, Kind, Visibility } from '../../shared/api.ts';
+import type { DocEntry, EntryInput, Interaction, Kind, Reminder, Visibility } from '../../shared/api.ts';
 
 /** Who asks, in which case: the client and agency come from the token, checked by the AddonService. */
 export interface Reader {
@@ -15,7 +15,39 @@ export interface Author extends Reader {
 	sessionId: number | null;
 }
 
+/** One interaction to remind of, with its day and time in the service's time zone. */
+export interface NewReminder {
+	tenantId: number;
+	sessionId: number;
+	consultantId: string;
+	interactionType: Interaction;
+	occurredAt: Date;
+	date: string;
+	time: string;
+}
+
+/** Whose reminders: the counsellor, in one case or (without a session) in all of theirs. */
+export interface ReminderOwner {
+	tenantId: number;
+	consultantId: string;
+	sessionId: number | null;
+}
+
 type Row = Record<string, unknown>;
+
+/** Not dismissed, not older than `since`, and no entry of the counsellor in the case on that day. */
+const PENDING = `r.tenant_id = ? AND r.consultant_id = ? AND (? IS NULL OR r.session_id = ?)
+	AND r.dismissed_at IS NULL AND r.occurred_at >= ?
+	AND NOT EXISTS (SELECT 1 FROM doc_entries e WHERE e.tenant_id = r.tenant_id AND e.session_id = r.session_id
+		AND e.author_id = r.consultant_id AND e.occurred_on = r.occurred_on)`;
+
+const pendingParams = (owner: ReminderOwner, since: Date) => [
+	owner.tenantId,
+	owner.consultantId,
+	owner.sessionId,
+	owner.sessionId,
+	since
+];
 
 const COLUMNS = `id, author_id, author_name, subject, DATE_FORMAT(occurred_on, '%Y-%m-%d') AS occurred_on,
 	TIME_FORMAT(occurred_at, '%H:%i') AS occurred_at, duration_minutes, kind, notes, visibility, created_at, updated_at`;
@@ -129,5 +161,77 @@ export class Store {
 			[tenantId]
 		);
 		return new Map(rows.map((row) => [String(row.kind), Number(row.total)]));
+	}
+
+	/** Stores a reminder once; a redelivered event changes nothing. */
+	async addReminder(reminder: NewReminder, now: Date): Promise<boolean> {
+		const result = await this.pool.query(
+			`INSERT IGNORE INTO doc_reminders (id, tenant_id, session_id, consultant_id, interaction_type,
+				occurred_at, occurred_on, occurred_time, created_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			[
+				randomUUID(),
+				reminder.tenantId,
+				reminder.sessionId,
+				reminder.consultantId,
+				reminder.interactionType,
+				reminder.occurredAt,
+				reminder.date,
+				reminder.time,
+				now
+			]
+		);
+		return result.affectedRows > 0;
+	}
+
+	async reminders(owner: ReminderOwner, since: Date): Promise<Reminder[]> {
+		const rows: Row[] = await this.pool.query(
+			`SELECT r.id, r.interaction_type, DATE_FORMAT(r.occurred_on, '%Y-%m-%d') AS occurred_on,
+				TIME_FORMAT(r.occurred_time, '%H:%i') AS occurred_time
+			 FROM doc_reminders r WHERE ${PENDING} ORDER BY r.occurred_at DESC`,
+			pendingParams(owner, since)
+		);
+		return rows.map((row) => ({
+			id: String(row.id),
+			interactionType: String(row.interaction_type) as Interaction,
+			date: String(row.occurred_on),
+			time: String(row.occurred_time)
+		}));
+	}
+
+	async countReminders(owner: ReminderOwner, since: Date): Promise<number> {
+		const [row]: Row[] = await this.pool.query(
+			`SELECT COUNT(*) AS total FROM doc_reminders r WHERE ${PENDING}`,
+			pendingParams(owner, since)
+		);
+		return Number(row?.total ?? 0);
+	}
+
+	/** Hides a reminder of the counsellor in the case; false when there is no such reminder. */
+	async dismissReminder(owner: ReminderOwner, id: string, now: Date): Promise<boolean> {
+		const result = await this.pool.query(
+			`UPDATE doc_reminders SET dismissed_at = COALESCE(dismissed_at, ?)
+			 WHERE id = ? AND tenant_id = ? AND consultant_id = ? AND session_id = ?`,
+			[now, id, owner.tenantId, owner.consultantId, owner.sessionId]
+		);
+		return result.affectedRows > 0;
+	}
+
+	async deleteSessionReminders(tenantId: number, sessionId: number): Promise<number> {
+		const result = await this.pool.query('DELETE FROM doc_reminders WHERE tenant_id = ? AND session_id = ?', [
+			tenantId,
+			sessionId
+		]);
+		return Number(result.affectedRows);
+	}
+
+	async deleteConsultantReminders(consultantId: string): Promise<number> {
+		const result = await this.pool.query('DELETE FROM doc_reminders WHERE consultant_id = ?', [consultantId]);
+		return Number(result.affectedRows);
+	}
+
+	async purgeReminders(before: Date): Promise<number> {
+		const result = await this.pool.query('DELETE FROM doc_reminders WHERE occurred_at < ?', [before]);
+		return Number(result.affectedRows);
 	}
 }

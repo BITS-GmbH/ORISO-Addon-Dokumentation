@@ -103,6 +103,14 @@ export const en: Complete = {
 		close: 'Close',
 		lastChanged: 'last changed on {date}'
 	},
+	reminders: {
+		title: 'Not documented yet',
+		appointment: 'Appointment on {date}, {time}',
+		call: 'Call on {date}, {time}',
+		video_call: 'Video call on {date}, {time}',
+		document: 'Document now',
+		dismiss: 'Hide'
+	},
 	audit: {
 		created: 'Documentation entry created',
 		deleted: 'Documentation entry deleted'

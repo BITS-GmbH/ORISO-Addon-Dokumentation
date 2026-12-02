@@ -34,6 +34,7 @@ describe('Dokumentation', () => {
 						entry(),
 						entry({ id: 'x2', subject: 'Telefonat', mine: false, authorName: 'jonas', visibility: 'agency' })
 					],
+					reminders: [],
 					defaultVisibility: 'private',
 					toolsImport: false
 				})
@@ -53,7 +54,12 @@ describe('Dokumentation', () => {
 	it('creates an entry with the agency default and text inserted from a shared tool', async () => {
 		const { host, calls } = fakeHost(
 			{
-				'GET /case/entries': () => ({ entries: [], defaultVisibility: 'agency', toolsImport: true }),
+				'GET /case/entries': () => ({
+					entries: [],
+					reminders: [],
+					defaultVisibility: 'agency',
+					toolsImport: true
+				}),
 				'GET /case/tools': () => ({
 					tools: [{ id: 'goals', title: 'Ausgangssituation und Ziele', lastChangedAt: null }]
 				}),
@@ -92,7 +98,12 @@ describe('Dokumentation', () => {
 		const saved: unknown[] = [];
 		const { host } = fakeHost(
 			{
-				'GET /case/entries': () => ({ entries: saved, defaultVisibility: 'private', toolsImport: false }),
+				'GET /case/entries': () => ({
+					entries: saved,
+					reminders: [],
+					defaultVisibility: 'private',
+					toolsImport: false
+				}),
 				'POST /case/entries': (body) => {
 					const created = entry({ ...body, id: 'new' });
 					saved.push(created);
@@ -113,7 +124,12 @@ describe('Dokumentation', () => {
 	it('asks before deleting, in place of the buttons, with both buttons side by side', async () => {
 		const { host, calls } = fakeHost(
 			{
-				'GET /case/entries': () => ({ entries: [entry()], defaultVisibility: 'private', toolsImport: false }),
+				'GET /case/entries': () => ({
+					entries: [entry()],
+					reminders: [],
+					defaultVisibility: 'private',
+					toolsImport: false
+				}),
 				'DELETE /case/entries/00000000-0000-4000-8000-000000000001': () => undefined
 			},
 			counsellor
@@ -139,7 +155,14 @@ describe('Dokumentation', () => {
 			})
 		);
 		const { host } = fakeHost(
-			{ 'GET /case/entries': () => ({ entries: many, defaultVisibility: 'private', toolsImport: false }) },
+			{
+				'GET /case/entries': () => ({
+					entries: many,
+					reminders: [],
+					defaultVisibility: 'private',
+					toolsImport: false
+				})
+			},
 			counsellor
 		);
 		renderWith(host, <DocsApp />);
@@ -151,5 +174,50 @@ describe('Dokumentation', () => {
 		expect(screen.queryByText('Gespräch 1')).toBeNull();
 		fireEvent.change(screen.getByLabelText('Einträge durchsuchen'), { target: { value: 'nichts' } });
 		expect(screen.getByText('Keine Einträge gefunden.')).toBeTruthy();
+	});
+
+	it('reminds of undocumented interactions, opens a prefilled entry and hides on request', async () => {
+		let reminders = [
+			{ id: 'r1', interactionType: 'video_call', date: '2026-12-02', time: '14:00' },
+			{ id: 'r2', interactionType: 'appointment', date: '2026-12-01', time: '09:30' }
+		];
+		const { host, calls } = fakeHost(
+			{
+				'GET /case/entries': () => ({
+					entries: [],
+					reminders,
+					defaultVisibility: 'private',
+					toolsImport: false
+				}),
+				'POST /case/reminders/r2/dismiss': () => {
+					reminders = reminders.filter((reminder) => reminder.id !== 'r2');
+					return undefined;
+				},
+				'POST /case/entries': (body) => entry({ ...body, id: 'new' })
+			},
+			counsellor
+		);
+		renderWith(host, <DocsApp />);
+		expect(await screen.findByText('Noch nicht dokumentiert: Videoanruf am 02.12., 14:00')).toBeTruthy();
+		expect(screen.getByText('Noch nicht dokumentiert: Termin am 01.12., 09:30')).toBeTruthy();
+
+		fireEvent.click(screen.getAllByText('Ausblenden')[1] as HTMLElement);
+		await waitFor(() => expect(screen.queryByText(/Termin am 01\.12\./)).toBeNull());
+		expect(calls.some((call) => call.path === '/case/reminders/r2/dismiss')).toBe(true);
+
+		fireEvent.click(screen.getByText('Jetzt dokumentieren'));
+		fireEvent.change(await screen.findByLabelText('Betreff'), { target: { value: 'Videoberatung' } });
+		fireEvent.click(screen.getByText('Speichern'));
+		await waitFor(() =>
+			expect(calls.some((call) => call.method === 'POST' && call.path === '/case/entries')).toBe(true)
+		);
+		expect(calls.find((call) => call.path === '/case/entries' && call.method === 'POST')?.body).toMatchObject(
+			{
+				subject: 'Videoberatung',
+				date: '2026-12-02',
+				time: '14:00',
+				kind: 'video'
+			}
+		);
 	});
 });

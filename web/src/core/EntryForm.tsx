@@ -29,6 +29,8 @@ interface Props {
 	api: DocsApi;
 	entry?: DocEntry;
 	defaults: Pick<CaseDocs, 'defaultVisibility' | 'toolsImport'>;
+	/** Values a new entry starts with, e.g. those of an interaction to document. */
+	preset?: Partial<EntryInput>;
 	onCancel: () => void;
 	onSaved: (entry: DocEntry) => void;
 }
@@ -62,10 +64,12 @@ const inputOf = ({
 });
 
 /** A new documentation entry or a change to one of the counsellor's own entries. */
-export function EntryForm({ api, entry, defaults, onCancel, onSaved }: Props) {
+export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: Props) {
 	const host = useHost();
 	const { m } = useI18n();
-	const [input, setInput] = useState<EntryInput>(entry ? inputOf(entry) : blank(defaults.defaultVisibility));
+	const [input, setInput] = useState<EntryInput>(
+		entry ? inputOf(entry) : { ...blank(defaults.defaultVisibility), ...preset }
+	);
 	const [busy, setBusy] = useState(false);
 	const [tried, setTried] = useState(false);
 	const [toolsOpen, setToolsOpen] = useState(false);

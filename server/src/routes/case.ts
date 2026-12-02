@@ -6,8 +6,9 @@ import { langOf, localized, type Messages } from '../../../shared/i18n/index.ts'
 import { HttpError, type Core } from '../app.ts';
 import { isCounsellor } from '../auth.ts';
 import { APP_ID } from '../core/manifest.ts';
+import { remindersSince } from '../core/reminders.ts';
 import { allowsToolsImport, defaultVisibility } from '../core/settings.ts';
-import type { Author } from '../store.ts';
+import type { Author, ReminderOwner } from '../store.ts';
 import { ToolsError } from '../tools.ts';
 
 export const entryBody = z.object({
@@ -50,6 +51,11 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 		};
 	};
 
+	const reminderOwner = (author: Author): ReminderOwner | null =>
+		author.sessionId === null
+			? null
+			: { tenantId: author.tenantId, consultantId: author.counsellorId, sessionId: author.sessionId };
+
 	const idOf = (request: FastifyRequest) => z.uuid().parse((request.params as { id: string }).id);
 
 	const audit = (request: FastifyRequest, action: string, text: (m: Messages) => string) =>
@@ -62,9 +68,15 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 
 	app.get('/api/case/entries', async (request): Promise<CaseDocs> => {
 		const reader = inCase(request);
-		const [entries, settings] = await Promise.all([store.entries(reader), core.settings(request.claims)]);
+		const owner = reminderOwner(reader);
+		const [entries, reminders, settings] = await Promise.all([
+			store.entries(reader),
+			owner ? store.reminders(owner, remindersSince(core.now())) : [],
+			core.settings(request.claims)
+		]);
 		return {
 			entries,
+			reminders,
 			defaultVisibility: defaultVisibility(settings),
 			toolsImport: tools.available && allowsToolsImport(settings)
 		};
@@ -92,6 +104,14 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 			throw new HttpError(404, 'no such entry of yours');
 		}
 		audit(request, 'documentation.deleted', (m) => m.audit.deleted);
+		return reply.code(204).send();
+	});
+
+	app.post('/api/case/reminders/:id/dismiss', async (request, reply) => {
+		const owner = reminderOwner(inCase(request));
+		if (!owner || !(await store.dismissReminder(owner, idOf(request), core.now()))) {
+			throw new HttpError(404, 'no such reminder of yours');
+		}
 		return reply.code(204).send();
 	});
 

@@ -7,6 +7,7 @@ export interface Config {
 	issuer: string;
 	uiDir: string;
 	toolsUrl: string;
+	timeZone: string;
 }
 
 const number = (value: string | undefined, fallback: number): number => {
@@ -25,6 +26,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
 		addonServiceUrl: (env.ADDONSERVICE_URL ?? 'http://addonservice:8090').replace(/\/+$/, ''),
 		issuer: env.ADDONSERVICE_ISSUER ?? 'oriso-addonservice',
 		uiDir: env.UI_DIR ?? fileURLToPath(new URL('../../dist/ui', import.meta.url)),
-		toolsUrl: (env.TOOLS_URL ?? '').replace(/\/+$/, '')
+		toolsUrl: (env.TOOLS_URL ?? '').replace(/\/+$/, ''),
+		timeZone: env.TIME_ZONE || 'Europe/Berlin'
 	};
 };

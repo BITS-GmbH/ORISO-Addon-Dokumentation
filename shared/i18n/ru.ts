@@ -103,6 +103,14 @@ export const ru: Catalogue = {
 		close: 'Закрыть',
 		lastChanged: 'изменено {date}'
 	},
+	reminders: {
+		title: 'Ещё не задокументировано',
+		appointment: 'Встреча {date}, {time}',
+		call: 'Звонок {date}, {time}',
+		video_call: 'Видеозвонок {date}, {time}',
+		document: 'Задокументировать',
+		dismiss: 'Скрыть'
+	},
 	audit: {
 		created: 'Запись документации создана',
 		deleted: 'Запись документации удалена'

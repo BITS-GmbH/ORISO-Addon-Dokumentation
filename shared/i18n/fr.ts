@@ -103,6 +103,14 @@ export const fr: Catalogue = {
 		close: 'Fermer',
 		lastChanged: 'modifié le {date}'
 	},
+	reminders: {
+		title: 'Pas encore documenté',
+		appointment: 'Rendez-vous le {date}, {time}',
+		call: 'Appel le {date}, {time}',
+		video_call: 'Appel vidéo le {date}, {time}',
+		document: 'Documenter maintenant',
+		dismiss: 'Masquer'
+	},
 	audit: {
 		created: 'Entrée de documentation créée',
 		deleted: 'Entrée de documentation supprimée'

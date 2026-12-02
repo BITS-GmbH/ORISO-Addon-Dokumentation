@@ -39,6 +39,7 @@ Beratungstools add-on; "Beispieldaten" fills in a case.
 | `ADDONSERVICE_URL` | `http://addonservice:8090` | JWKS and host API |
 | `ADDONSERVICE_ISSUER` | `oriso-addonservice` | |
 | `TOOLS_URL` | (off) | Beratungstools inside the cluster, e.g. `http://addon-beratungstools.addons.svc.cluster.local:8080` |
+| `TIME_ZONE` | `Europe/Berlin` | day and time of the counselling contacts to remind of |
 | `PORT` | `8080` | |
 | `ADDON_VERSION` | version from `package.json` | set per image build; manifest version and bundle path `/ui/<version>/entry.js` |
 

@@ -32,6 +32,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
 	await t.pool.query('DELETE FROM doc_entries');
+	await t.pool.query('DELETE FROM doc_reminders');
 	t.host.settingsValue = {};
 	t.host.audits = [];
 });
@@ -170,5 +171,84 @@ describe('platform', () => {
 		expect((await t.call('GET', '/visibility', tokens.asker())).body).toEqual({
 			apps: { documentation: { visible: false } }
 		});
+	});
+});
+
+describe('reminders', () => {
+	const interaction = (overrides: Record<string, unknown> = {}) => ({
+		id: 'i1',
+		type: 'session.interaction',
+		occurredAt: '2026-11-19T13:00:00.000Z',
+		tenantId: 1,
+		sessionId: 4711,
+		agencyId: 10,
+		consultantId: 'maria',
+		interactionType: 'appointment',
+		...overrides
+	});
+	const send = (event: Record<string, unknown>) => t.call('POST', '/events', tokens.service(), event);
+	const reminders = async (token: string) => (await t.call('GET', '/api/case/entries', token)).body.reminders;
+	const badge = async (token: string) => (await t.call('GET', '/visibility', token)).body.apps.documentation;
+
+	it('remembers appointments, calls and video calls once, in the local time of the service', async () => {
+		expect((await send(interaction())).status).toBe(204);
+		expect((await send(interaction({ id: 'i1-again' }))).status).toBe(204);
+		await send(interaction({ id: 'i2', interactionType: 'video_call', occurredAt: '2026-11-18T09:15:00Z' }));
+		await send(interaction({ id: 'i3', interactionType: 'message' }));
+		await send(interaction({ id: 'i4', consultantId: 'jonas', interactionType: 'call' }));
+		await send(interaction({ id: 'i5', sessionId: 9999 }));
+
+		expect(await reminders(maria)).toEqual([
+			{ id: expect.any(String), interactionType: 'appointment', date: '2026-11-19', time: '14:00' },
+			{ id: expect.any(String), interactionType: 'video_call', date: '2026-11-18', time: '10:15' }
+		]);
+		expect(await reminders(jonas)).toEqual([
+			{ id: expect.any(String), interactionType: 'call', date: '2026-11-19', time: '14:00' }
+		]);
+		expect(await badge(maria)).toEqual({ visible: true, badge: 2 });
+		expect(await badge(tokens.counsellor('maria', { sessionId: undefined }))).toEqual({
+			visible: true,
+			badge: 3
+		});
+		expect(await badge(tokens.counsellor('andere'))).toEqual({ visible: true });
+	});
+
+	it('resolves with an entry of the counsellor in the case on that day, or when dismissed', async () => {
+		await send(interaction());
+		await send(interaction({ id: 'i2', interactionType: 'call', occurredAt: '2026-11-18T09:15:00Z' }));
+		await t.call('POST', '/api/case/entries', jonas, input({ date: '2026-11-19' }));
+		expect(await reminders(maria)).toHaveLength(2);
+
+		await t.call('POST', '/api/case/entries', maria, input({ date: '2026-11-19' }));
+		const [call] = await reminders(maria);
+		expect(call).toMatchObject({ interactionType: 'call' });
+
+		const url = `/api/case/reminders/${call.id}/dismiss`;
+		expect((await t.call('POST', url, jonas)).status).toBe(404);
+		expect((await t.call('POST', url, maria)).status).toBe(204);
+		expect((await t.call('POST', url, maria)).status).toBe(204);
+		expect(await reminders(maria)).toEqual([]);
+		expect(await badge(maria)).toEqual({ visible: true });
+	});
+
+	it('forgets reminders older than 30 days and those of deleted sessions and counsellors', async () => {
+		await send(interaction({ id: 'old', occurredAt: '2026-10-01T10:00:00Z' }));
+		await send(interaction({ id: 'i2', interactionType: 'call' }));
+		expect(await reminders(maria)).toHaveLength(1);
+		expect((await t.pool.query('SELECT COUNT(*) AS n FROM doc_reminders'))[0].n).toBe(1);
+
+		await send({ id: 'd1', type: 'session.deleted', sessionId: 4711, tenantId: 1 });
+		expect(await reminders(maria)).toEqual([]);
+
+		await send(interaction({ id: 'i3' }));
+		await send({ id: 'd2', type: 'user.deleted', userId: 'maria', role: 'consultant' });
+		expect(await reminders(maria)).toEqual([]);
+	});
+
+	it('takes the Träger from the service token and ignores malformed interactions', async () => {
+		await t.call('POST', '/events', tokens.service(2), interaction());
+		expect((await send(interaction({ id: 'bad', sessionId: 'x' }))).status).toBe(204);
+		expect(await reminders(maria)).toEqual([]);
+		expect(await reminders(tokens.counsellor('maria', { tenantId: 2 }))).toHaveLength(1);
 	});
 });

@@ -43,6 +43,27 @@ cluster, not through the AddonService (ADR-034 has no add-on to add-on route). H
 This is a deviation from ADR-034 (section 7: add-ons talk only to the AddonService). If ORISO adds
 add-on to add-on reads to the contract, this client is the one place to change (`server/src/tools.ts`).
 
+## Reminders
+
+The add-on subscribes to `session.interaction` (ADR-034). For `appointment`, `call` and `video_call`
+(not `message`) it stores one row in `doc_reminders` per tenant, session, counsellor, interaction
+type and `occurredAt`, with the day and time in `TIME_ZONE` (default `Europe/Berlin`); a redelivered
+event is ignored by the unique key. The Träger comes from the service token, not the payload.
+
+- A reminder is pending while it is not dismissed, not older than 30 days, and the counsellor has no
+  entry for that session on that day. Resolution is a query, not a write: an entry dated otherwise
+  leaves it pending, deleting the entry brings it back.
+- `GET /api/case/entries` returns the counsellor's pending reminders of the token's session;
+  `POST /api/case/reminders/<id>/dismiss` hides one.
+- `/visibility` reports the number of pending reminders as the app's `badge`: of the token's session
+  when there is one, otherwise of all the counsellor's sessions. The AddonService caches the answer
+  for its `cache-ttl`.
+- For appointments `occurredAt` is the start (UserService sends the event after the end). The
+  AddonService passes on ids, type and time only, so duration and the appointment's kind are not
+  prefilled.
+- `session.deleted` deletes the session's reminders, `user.deleted` those of a deleted counsellor;
+  reminders older than 30 days are deleted when the next interaction arrives.
+
 ## Statistics
 
 `/stats` returns the number of entries per Träger, in total and per type of counselling, for the
@@ -52,5 +73,5 @@ tiles in ORISO-Admin.
 
 - Master data from the registration: the host API (`/addons/host/context`) has sessions and
   counsellors, not the client's registration data.
-- Reminder after a booked appointment with the appointment data taken over: needs the appointment
-  management (Los 3).
+- Duration and kind of an appointment in its reminder: `session.interaction` carries neither, and
+  the AddonService narrows the payload to ids, type and time.

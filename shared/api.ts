@@ -31,8 +31,29 @@ export interface DocEntry extends EntryInput {
 	updatedAt: string;
 }
 
+/** Counsellor interactions (lifecycle event `session.interaction`) that call for an entry. */
+export const REMINDED = ['appointment', 'call', 'video_call'] as const;
+export type Interaction = (typeof REMINDED)[number];
+
+/** The type of counselling an entry for the interaction gets preset; an appointment's is not known. */
+export const KIND_OF_INTERACTION: Record<Interaction, Kind | null> = {
+	appointment: null,
+	call: 'phone',
+	video_call: 'video'
+};
+
+/** An interaction of the counsellor in this case that has no entry on its day yet. */
+export interface Reminder {
+	id: string;
+	interactionType: Interaction;
+	/** `YYYY-MM-DD` and `HH:MM` in the time zone of the service. */
+	date: string;
+	time: string;
+}
+
 export interface CaseDocs {
 	entries: DocEntry[];
+	reminders: Reminder[];
 	defaultVisibility: Visibility;
 	/** Shared content from the Beratungstools add-on can be inserted. */
 	toolsImport: boolean;
