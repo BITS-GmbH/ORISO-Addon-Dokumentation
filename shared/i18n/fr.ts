@@ -71,7 +71,12 @@ export const fr: Catalogue = {
 		saved: 'Entrée enregistrée.',
 		deleted: 'Entrée supprimée.',
 		saveFailed: 'L’entrée n’a pas pu être enregistrée.',
-		noNotes: 'Aucune observation notée.'
+		noNotes: 'Aucune observation notée.',
+		search: 'Rechercher dans les entrées',
+		allKinds: 'Tous les types de consultation',
+		noMatches: 'Aucune entrée trouvée.',
+		showMore: 'Afficher plus',
+		shownOf: '{shown} sur {total} entrées'
 	},
 	form: {
 		newTitle: 'Nouvelle entrée de documentation',

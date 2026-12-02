@@ -57,7 +57,12 @@ export const ti: Catalogue = {
 		saved: 'መእተዊ ተዓቂቡ።',
 		deleted: 'መእተዊ ተደምሲሱ።',
 		saveFailed: 'እቲ መእተዊ ክዕቀብ ኣይከኣለን።',
-		noNotes: 'ዝተመዝገበ ዕዝብቲ የለን።'
+		noNotes: 'ዝተመዝገበ ዕዝብቲ የለን።',
+		search: 'ኣብ መእተዊታት ድለ',
+		allKinds: 'ኩሎም ዓይነታት ምኽሪ',
+		noMatches: 'ዝተረኽበ መእተዊ የለን።',
+		showMore: 'ተወሳኺ ኣርኢ',
+		shownOf: '{shown} ካብ {total} መእተዊታት'
 	},
 	form: {
 		newTitle: 'ሓድሽ ናይ ሰነድ መእተዊ',

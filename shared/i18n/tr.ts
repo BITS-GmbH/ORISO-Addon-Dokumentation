@@ -71,7 +71,12 @@ export const tr: Catalogue = {
 		saved: 'Kayıt kaydedildi.',
 		deleted: 'Kayıt silindi.',
 		saveFailed: 'Kayıt kaydedilemedi.',
-		noNotes: 'Gözlem not edilmedi.'
+		noNotes: 'Gözlem not edilmedi.',
+		search: 'Kayıtlarda ara',
+		allKinds: 'Tüm danışmanlık türleri',
+		noMatches: 'Kayıt bulunamadı.',
+		showMore: 'Daha fazla göster',
+		shownOf: '{total} kayıttan {shown} tanesi'
 	},
 	form: {
 		newTitle: 'Yeni dokümantasyon kaydı',

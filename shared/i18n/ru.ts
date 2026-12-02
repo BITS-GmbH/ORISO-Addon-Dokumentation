@@ -71,7 +71,12 @@ export const ru: Catalogue = {
 		saved: 'Запись сохранена.',
 		deleted: 'Запись удалена.',
 		saveFailed: 'Не удалось сохранить запись.',
-		noNotes: 'Наблюдения не записаны.'
+		noNotes: 'Наблюдения не записаны.',
+		search: 'Поиск по записям',
+		allKinds: 'Все виды консультаций',
+		noMatches: 'Записи не найдены.',
+		showMore: 'Показать ещё',
+		shownOf: '{shown} из {total} записей'
 	},
 	form: {
 		newTitle: 'Новая запись документации',

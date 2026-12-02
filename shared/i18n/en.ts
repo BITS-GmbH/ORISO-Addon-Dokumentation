@@ -71,7 +71,12 @@ export const en: Complete = {
 		saved: 'Entry saved.',
 		deleted: 'Entry deleted.',
 		saveFailed: 'The entry could not be saved.',
-		noNotes: 'No observations noted.'
+		noNotes: 'No observations noted.',
+		search: 'Search entries',
+		allKinds: 'All types of counselling',
+		noMatches: 'No entries found.',
+		showMore: 'Show more',
+		shownOf: '{shown} of {total} entries'
 	},
 	form: {
 		newTitle: 'New documentation entry',

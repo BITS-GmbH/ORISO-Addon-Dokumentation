@@ -87,4 +87,69 @@ describe('Dokumentation', () => {
 			notes: 'Ausgangssituation und Ziele\nMein Ziel\nWeniger trinken.'
 		});
 	});
+
+	it('returns to the list of all entries after saving', async () => {
+		const saved: unknown[] = [];
+		const { host } = fakeHost(
+			{
+				'GET /case/entries': () => ({ entries: saved, defaultVisibility: 'private', toolsImport: false }),
+				'POST /case/entries': (body) => {
+					const created = entry({ ...body, id: 'new' });
+					saved.push(created);
+					return created;
+				}
+			},
+			counsellor
+		);
+		renderWith(host, <DocsApp />);
+		fireEvent.click(await screen.findByText('Neuer Eintrag'));
+		fireEvent.change(screen.getByLabelText('Betreff'), { target: { value: 'Zweitgespräch' } });
+		fireEvent.click(screen.getByText('Speichern'));
+		expect(await screen.findByText('Zweitgespräch')).toBeTruthy();
+		expect(screen.getByText('Neuer Eintrag')).toBeTruthy();
+		expect(screen.queryByText('Bearbeiten')).toBeNull();
+	});
+
+	it('asks before deleting, in place of the buttons, with both buttons side by side', async () => {
+		const { host, calls } = fakeHost(
+			{
+				'GET /case/entries': () => ({ entries: [entry()], defaultVisibility: 'private', toolsImport: false }),
+				'DELETE /case/entries/00000000-0000-4000-8000-000000000001': () => undefined
+			},
+			counsellor
+		);
+		renderWith(host, <DocsApp />);
+		fireEvent.click(await screen.findByText('Erstgespräch'));
+		fireEvent.click(await screen.findByText('Löschen'));
+		const dialog = screen.getByRole('alertdialog');
+		expect(dialog.textContent).toContain('Diesen Eintrag endgültig löschen?');
+		expect(screen.queryByText('Bearbeiten')).toBeNull();
+		expect(document.activeElement).toBe(dialog);
+		expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
+		fireEvent.click(screen.getByText('Endgültig löschen'));
+		await waitFor(() => expect(calls.some((call) => call.method === 'DELETE')).toBe(true));
+	});
+
+	it('searches, filters by type of counselling and shows more entries on request', async () => {
+		const many = Array.from({ length: 25 }, (_, i) =>
+			entry({
+				id: `e${i}`,
+				subject: i === 3 ? 'Rückfall besprochen' : `Gespräch ${i + 1}`,
+				kind: i % 2 === 0 ? 'video' : 'phone'
+			})
+		);
+		const { host } = fakeHost(
+			{ 'GET /case/entries': () => ({ entries: many, defaultVisibility: 'private', toolsImport: false }) },
+			counsellor
+		);
+		renderWith(host, <DocsApp />);
+		expect(await screen.findByText('20 von 25 Einträgen')).toBeTruthy();
+		fireEvent.click(screen.getByText('Mehr anzeigen'));
+		expect(screen.getByText('Gespräch 25')).toBeTruthy();
+		fireEvent.change(screen.getByLabelText('Einträge durchsuchen'), { target: { value: 'rückfall' } });
+		expect(screen.getByText('Rückfall besprochen')).toBeTruthy();
+		expect(screen.queryByText('Gespräch 1')).toBeNull();
+		fireEvent.change(screen.getByLabelText('Einträge durchsuchen'), { target: { value: 'nichts' } });
+		expect(screen.getByText('Keine Einträge gefunden.')).toBeTruthy();
+	});
 });

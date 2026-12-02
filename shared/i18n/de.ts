@@ -75,7 +75,12 @@ export const de = {
 		saved: 'Eintrag gespeichert.',
 		deleted: 'Eintrag gelöscht.',
 		saveFailed: 'Der Eintrag konnte nicht gespeichert werden.',
-		noNotes: 'Keine Beobachtungen notiert.'
+		noNotes: 'Keine Beobachtungen notiert.',
+		search: 'Einträge durchsuchen',
+		allKinds: 'Alle Beratungsarten',
+		noMatches: 'Keine Einträge gefunden.',
+		showMore: 'Mehr anzeigen',
+		shownOf: '{shown} von {total} Einträgen'
 	},
 	form: {
 		newTitle: 'Neuer Dokumentationseintrag',

@@ -1,6 +1,6 @@
-import { Button, Headline, Notice, Spinner } from '@oriso/web-kit';
-import { useMemo, useState } from 'react';
-import type { CaseDocs, DocEntry } from '../../../shared/api.ts';
+import { Button, Headline, Notice, Select, Spinner, TextField } from '@oriso/web-kit';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { KINDS, type CaseDocs, type DocEntry, type Kind } from '../../../shared/api.ts';
 import { formatDay, formatMinutes } from '../../../shared/days.ts';
 import type { I18n } from '../../../shared/i18n/index.ts';
 import { ApiError, docsApi, type DocsApi } from '../api.ts';
@@ -45,7 +45,7 @@ export function DocsApp() {
 				entry={entry}
 				defaults={docs.data}
 				onCancel={() => setView(entry ? { type: 'detail', id: entry.id } : { type: 'list' })}
-				onSaved={(saved) => done({ type: 'detail', id: saved.id })}
+				onSaved={() => done({ type: 'list' })}
 			/>
 		);
 	}
@@ -91,6 +91,12 @@ function Facts({ entry }: { entry: DocEntry }) {
 	);
 }
 
+const PAGE = 20;
+
+const matches = (entry: DocEntry, query: string) =>
+	!query ||
+	[entry.subject, entry.notes ?? '', entry.authorName].some((text) => text.toLowerCase().includes(query));
+
 function EntryList({
 	docs,
 	onOpen,
@@ -100,7 +106,14 @@ function EntryList({
 	onOpen: (id: string) => void;
 	onNew: () => void;
 }) {
-	const { m, lang } = useI18n();
+	const { m, t, lang } = useI18n();
+	const [query, setQuery] = useState('');
+	const [kind, setKind] = useState<Kind | ''>('');
+	const [shown, setShown] = useState(PAGE);
+	const needle = query.trim().toLowerCase();
+	const found = docs.entries.filter((entry) => (!kind || entry.kind === kind) && matches(entry, needle));
+	const visible = found.slice(0, shown);
+
 	return (
 		<div className="dk-stack">
 			<div className="dk-row dk-row--between">
@@ -110,25 +123,65 @@ function EntryList({
 			{docs.entries.length === 0 ? (
 				<p className="dk-muted">{m.docs.empty}</p>
 			) : (
-				<ul className="dk-entries">
-					{docs.entries.map((entry) => (
-						<li key={entry.id}>
-							<button type="button" className="dk-entryrow" onClick={() => onOpen(entry.id)}>
-								<span className="dk-entryrow__date">
-									<span>{formatDay(entry.date, lang)}</span>
-									{entry.time && <span>{entry.time}</span>}
-								</span>
-								<span className="dk-entryrow__text">
-									<span className="dk-title">{entry.subject}</span>
-									<Facts entry={entry} />
-								</span>
-								<span className="dk-entryrow__chevron" aria-hidden="true">
-									›
-								</span>
-							</button>
-						</li>
-					))}
-				</ul>
+				<>
+					{docs.entries.length > 1 && (
+						<div className="dk-filters">
+							<TextField
+								label={m.docs.search}
+								value={query}
+								onChange={(value) => {
+									setQuery(value);
+									setShown(PAGE);
+								}}
+							/>
+							<Select
+								label={m.form.kind}
+								value={kind}
+								options={[
+									{ value: '', label: m.docs.allKinds },
+									...KINDS.map((value) => ({ value, label: m.kinds[value] }))
+								]}
+								onChange={(value) => {
+									setKind(value as Kind | '');
+									setShown(PAGE);
+								}}
+							/>
+						</div>
+					)}
+					{found.length === 0 ? (
+						<p className="dk-muted">{m.docs.noMatches}</p>
+					) : (
+						<ul className="dk-entries">
+							{visible.map((entry) => (
+								<li key={entry.id}>
+									<button type="button" className="dk-entryrow" onClick={() => onOpen(entry.id)}>
+										<span className="dk-entryrow__date">
+											<span>{formatDay(entry.date, lang)}</span>
+											{entry.time && <span>{entry.time}</span>}
+										</span>
+										<span className="dk-entryrow__text">
+											<span className="dk-title">{entry.subject}</span>
+											<Facts entry={entry} />
+										</span>
+										<span className="dk-entryrow__chevron" aria-hidden="true">
+											›
+										</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					)}
+					{found.length > visible.length && (
+						<div className="dk-row dk-row--between">
+							<span className="dk-muted dk-small">
+								{t(m.docs.shownOf, { shown: visible.length, total: found.length })}
+							</span>
+							<Button variant="secondary" onClick={() => setShown(shown + PAGE)}>
+								{m.docs.showMore}
+							</Button>
+						</div>
+					)}
+				</>
 			)}
 		</div>
 	);
@@ -148,6 +201,13 @@ function EntryDetail({ entry, api, onBack, onEdit, onDeleted }: DetailProps) {
 	const { m, t, lang } = i18n;
 	const [confirm, setConfirm] = useState(false);
 	const [busy, setBusy] = useState(false);
+	const confirmRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (confirm) {
+			confirmRef.current?.scrollIntoView?.({ block: 'nearest' });
+			confirmRef.current?.focus();
+		}
+	}, [confirm]);
 
 	const remove = async () => {
 		setBusy(true);
@@ -182,27 +242,32 @@ function EntryDetail({ entry, api, onBack, onEdit, onDeleted }: DetailProps) {
 			) : (
 				<p className="dk-muted">{m.docs.noNotes}</p>
 			)}
-			{entry.mine ? (
+			{!entry.mine && <p className="dk-muted dk-small">{m.docs.readOnly}</p>}
+			{entry.mine && !confirm && (
 				<div className="dk-row">
 					<Button onClick={onEdit}>{m.docs.edit}</Button>
-					{!confirm && (
-						<Button variant="secondary" onClick={() => setConfirm(true)}>
-							{m.docs.delete}
-						</Button>
-					)}
-				</div>
-			) : (
-				<p className="dk-muted dk-small">{m.docs.readOnly}</p>
-			)}
-			{confirm && (
-				<div className="dk-confirm" role="group" aria-label={m.docs.delete}>
-					<span style={{ flex: '1 1 220px' }}>{m.docs.deleteConfirm}</span>
-					<DangerButton disabled={busy} onClick={remove}>
-						{m.docs.deleteButton}
-					</DangerButton>
-					<Button variant="secondary" onClick={() => setConfirm(false)}>
-						{m.common.cancel}
+					<Button variant="secondary" onClick={() => setConfirm(true)}>
+						{m.docs.delete}
 					</Button>
+				</div>
+			)}
+			{entry.mine && confirm && (
+				<div
+					className="dk-confirm"
+					role="alertdialog"
+					aria-label={m.docs.delete}
+					ref={confirmRef}
+					tabIndex={-1}
+				>
+					<p>{m.docs.deleteConfirm}</p>
+					<div className="dk-confirm__actions">
+						<DangerButton disabled={busy} onClick={remove}>
+							{m.docs.deleteButton}
+						</DangerButton>
+						<Button variant="secondary" onClick={() => setConfirm(false)}>
+							{m.common.cancel}
+						</Button>
+					</div>
 				</div>
 			)}
 		</div>

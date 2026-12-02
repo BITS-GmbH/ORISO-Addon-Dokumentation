@@ -59,7 +59,12 @@ export const CSS = `
 .dk-danger { display: contents; }
 .dk .dk-danger button { background: var(--dk-error); border-color: var(--dk-error); color: #fff; }
 .dk .dk-danger button:hover { background: color-mix(in srgb, var(--dk-error) 88%, #000); }
-.dk-confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: var(--dk-surface-low); border: 1px solid var(--dk-outline-soft); font-size: 14px; }
+.dk-confirm { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--dk-surface-low); border: 1px solid var(--dk-outline-soft); font-size: 14px; }
+.dk-confirm p { margin: 0; }
+.dk-confirm:focus { outline: none; }
+.dk-confirm__actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+.dk-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
+@container (max-width: 420px) { .dk-filters { grid-template-columns: 1fr; } }
 
 .dk-switch { display: flex; gap: 16px; align-items: center; justify-content: space-between; cursor: pointer; }
 .dk-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
