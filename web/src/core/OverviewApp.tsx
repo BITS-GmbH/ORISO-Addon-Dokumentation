@@ -11,6 +11,7 @@ import { addDays, formatDay, formatDayMonth, localToday } from '../../../shared/
 import { notesHtml } from '../../../shared/notes.ts';
 import { ApiError, overviewApi, type OverviewApi, type OverviewFilter } from '../api.ts';
 import { caseDocsPath, useHost, useI18n } from '../host.ts';
+import { useAppRoute, useOnRouteChange } from '../route.ts';
 import { BackButton, Icon, useLoad } from '../ui.tsx';
 import { Facts } from './DocsApp.tsx';
 import { EntryForm } from './EntryForm.tsx';
@@ -84,24 +85,31 @@ const useDebounced = (value: string, delay: number): string => {
 export function OverviewApp() {
 	const host = useHost();
 	const api = useMemo(() => overviewApi(host.api), [host.api]);
-	const [openId, setOpenId] = useState<string | null>(null);
+	const route = useAppRoute();
+	const [page, id, part] = route.segments;
+	const openId = page === 'entry' && id ? id : null;
 	const [changes, setChanges] = useState(0);
 	const listTop = useRef<HTMLDivElement>(null);
+	useOnRouteChange(openId ?? '', () => {
+		if (openId === null) {
+			requestAnimationFrame(() => listTop.current?.scrollIntoView?.({ block: 'start' }));
+		}
+	});
 
 	return (
 		<>
 			<div hidden={openId !== null} ref={listTop}>
-				<OverviewList api={api} changes={changes} onOpen={setOpenId} />
+				<OverviewList api={api} changes={changes} onOpen={(entryId) => route.go(['entry', entryId])} />
 			</div>
 			{openId !== null && (
 				<EntryView
 					api={api}
 					id={openId}
+					editing={part === 'edit'}
+					onEdit={() => route.go(['entry', openId, 'edit'])}
+					onEditDone={(saved) => route.go(['entry', openId], { replace: saved })}
 					onChanged={() => setChanges((count) => count + 1)}
-					onBack={() => {
-						setOpenId(null);
-						requestAnimationFrame(() => listTop.current?.scrollIntoView?.({ block: 'start' }));
-					}}
+					onBack={() => route.go([])}
 				/>
 			)}
 		</>
@@ -425,11 +433,17 @@ function EntryRow({
 function EntryView({
 	api,
 	id,
+	editing,
+	onEdit,
+	onEditDone,
 	onBack,
 	onChanged
 }: {
 	api: OverviewApi;
 	id: string;
+	editing: boolean;
+	onEdit: () => void;
+	onEditDone: (saved: boolean) => void;
 	onBack: () => void;
 	onChanged: () => void;
 }) {
@@ -445,7 +459,6 @@ function EntryView({
 		}),
 		[api, id, lang]
 	);
-	const [editing, setEditing] = useState(false);
 	const heading = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (detail.data && !editing) {
@@ -485,10 +498,10 @@ function EntryView({
 				defaults={{ defaultVisibility: entry.visibility, toolsImport }}
 				tools={tools}
 				save={async (input) => (await api.update(entry.id, input)).entry}
-				onCancel={() => setEditing(false)}
+				onCancel={() => onEditDone(false)}
 				onSaved={() => {
 					onChanged();
-					void detail.reload().finally(() => setEditing(false));
+					void detail.reload().finally(() => onEditDone(true));
 				}}
 			/>
 		);
@@ -519,7 +532,7 @@ function EntryView({
 			)}
 			<p className="dk-muted dk-small">{entry.mine ? m.overview.deleteInCase : m.docs.readOnly}</p>
 			<div className="dk-row">
-				{entry.mine && <Button onClick={() => setEditing(true)}>{m.docs.edit}</Button>}
+				{entry.mine && <Button onClick={onEdit}>{m.docs.edit}</Button>}
 				<Button variant="secondary" onClick={openInCase}>
 					{m.overview.openInCase}
 				</Button>

@@ -14,6 +14,18 @@ One app, `documentation`, in two slots. Visibility is dynamic: counsellors only.
 - `consultant.navigation` ("Dokumentation" in the counsellor's navigation): "Meine
   Dokumentation", the overview across all cases (see below). The token has no case.
 
+On hosts with add-on location support the open view is part of the host URL and history (prop
+`location`, changed with `navigateApp`): back and forward move between views, a reload keeps the
+view, and the navigation entry leads back to the main page. Older hosts pass no `location`; then
+the view lives in component state. Paths, relative to the app (`''` is the list):
+
+- `consultant.session`: `entry/<id>`, `entry/<id>/edit` (own entries only), `new`,
+  `reminder/<id>` (a new entry prefilled from a pending reminder).
+- `consultant.navigation`: `entry/<id>`, `entry/<id>/edit`.
+
+Back buttons lead one level up; after saving or deleting, the list replaces the form's history
+entry.
+
 ## Entries and access
 
 `doc_entries` holds one row per counselling contact: tenant, agency, client (`asker_id`), session,
@@ -160,7 +172,7 @@ event is ignored by the unique key. The Träger comes from the service token, no
 - The notification carries two `actions`, "Ja, dokumentieren" and "Nein, hat nicht stattgefunden",
   both to `consultant.session` with the params `{reminder: <id>, answer: yes|no}` (ids only: the
   feed stores params in plain text). The host passes them to the app as the prop `params`; `DocsApp`
-  opens the prefilled form for `yes` and dismisses the reminder for `no` ("Erinnerung
+  opens the prefilled form for `yes` (replacing the URL with `reminder/<id>`) and dismisses the reminder for `no` ("Erinnerung
   ausgeblendet"), each only for a pending reminder of the counsellor in this case, and answers each
   params object once. Unknown or old ids are ignored and the list is shown. Older AddonServices
   ignore `actions`; the host then shows one button to the app.

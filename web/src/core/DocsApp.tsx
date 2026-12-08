@@ -14,15 +14,11 @@ import { notesHtml, notesText } from '../../../shared/notes.ts';
 import type { I18n } from '../../../shared/i18n/index.ts';
 import { ApiError, docsApi, type DocsApi } from '../api.ts';
 import { useHost, useI18n, type HostProps } from '../host.ts';
+import { useAppRoute, useOnRouteChange } from '../route.ts';
 import { BackButton, DangerButton, Pill, useLoad } from '../ui.tsx';
 import { EntryForm } from './EntryForm.tsx';
 import { MasterData } from './MasterData.tsx';
 import { RichTextView } from './RichText.tsx';
-
-type View =
-	| { type: 'list'; hidden?: boolean }
-	| { type: 'detail'; id: string }
-	| { type: 'form'; id?: string; reminder?: Reminder };
 
 const presetOf = (reminder: Reminder): Partial<EntryInput> => {
 	const kind = reminder.kind ?? KIND_OF_INTERACTION[reminder.interactionType];
@@ -34,47 +30,56 @@ const presetOf = (reminder: Reminder): Partial<EntryInput> => {
 	};
 };
 
-/** The documentation of a case (slot `consultant.session`). */
+/**
+ * The documentation of a case (slot `consultant.session`). Paths: `entry/<id>`,
+ * `entry/<id>/edit`, `new` and `reminder/<id>` (a new entry prefilled from a reminder).
+ */
 export function DocsApp() {
 	const host = useHost();
 	const i18n = useI18n();
 	const { m } = i18n;
 	const api = useMemo(() => docsApi(host.api, i18n.lang), [host.api, i18n.lang]);
 	const docs = useLoad(api.load, [api]);
-	const [view, setView] = useState<View>({ type: 'list' });
-	const [answered, setAnswered] = useState<HostProps['params']>(undefined);
-	const [dismissing, setDismissing] = useState<string | null>(null);
-	const dismissed = useRef<string | null>(null);
+	const route = useAppRoute();
+	const { go } = route;
+	const [page, id, part] = route.segments;
+	const [hiddenNotice, setHiddenNotice] = useState(false);
+	const answered = useRef<HostProps['params']>(undefined);
+	useOnRouteChange(route.segments.join('/'), () => {
+		setHiddenNotice(false);
+		if (!page) {
+			void docs.reload();
+		}
+	});
 
 	// "Ja, dokumentieren" / "Nein, hat nicht stattgefunden" on the ORISO notification. A reminder
 	// that is gone or not this counsellor's in this case is ignored: the list shows what is left.
-	if (host.params && host.params !== answered && docs.data) {
-		const params = host.params;
-		const reminder = docs.data.reminders.find((candidate) => candidate.id === params.reminder);
-		setAnswered(params);
-		if (reminder && params.answer === 'yes') {
-			setView({ type: 'form', reminder });
-		} else if (reminder && params.answer === 'no') {
-			setView({ type: 'list' });
-			setDismissing(reminder.id);
-		}
-	}
-
+	const params = host.params;
+	const reminders = docs.data?.reminders;
+	const { reload } = docs;
 	useEffect(() => {
-		if (!dismissing || dismissed.current === dismissing) {
+		if (!params?.reminder || params === answered.current || !reminders) {
 			return;
 		}
-		dismissed.current = dismissing;
-		void (async () => {
-			try {
-				await api.dismiss(dismissing);
-				setView((current) => (current.type === 'list' ? { type: 'list', hidden: true } : current));
-			} catch {
-				host.notify({ type: 'error', text: m.common.tryAgain });
-			}
-			void docs.reload();
-		})();
-	}, [dismissing, api, docs, host, m]);
+		answered.current = params;
+		const reminder = reminders.find((candidate) => candidate.id === params.reminder);
+		if (reminder && params.answer === 'yes') {
+			go(['reminder', reminder.id], { replace: true });
+			return;
+		}
+		go([], { replace: true });
+		if (reminder && params.answer === 'no') {
+			void (async () => {
+				try {
+					await api.dismiss(reminder.id);
+					setHiddenNotice(true);
+				} catch {
+					host.notify({ type: 'error', text: m.common.tryAgain });
+				}
+				void reload();
+			})();
+		}
+	}, [params, reminders, go, api, host, m, reload]);
 
 	if (docs.error && !docs.data) {
 		return (
@@ -89,10 +94,7 @@ export function DocsApp() {
 		return <Spinner />;
 	}
 	const { entries } = docs.data;
-	const done = (next: View) => {
-		setView(next);
-		void docs.reload();
-	};
+	const toList = () => go([], { replace: true });
 	const dismiss = async (reminder: Reminder) => {
 		try {
 			await api.dismiss(reminder.id);
@@ -102,43 +104,43 @@ export function DocsApp() {
 		void docs.reload();
 	};
 
-	if (view.type === 'form') {
-		const entry = view.id ? entries.find((candidate) => candidate.id === view.id) : undefined;
+	const entry = page === 'entry' && id ? entries.find((candidate) => candidate.id === id) : undefined;
+	const reminder =
+		page === 'reminder' && id ? docs.data.reminders.find((candidate) => candidate.id === id) : undefined;
+	if (page === 'new' || reminder || (entry?.mine && part === 'edit')) {
 		return (
 			<EntryForm
+				key={route.segments.join('/')}
 				save={(input) => (entry ? api.update(entry.id, input) : api.create(input))}
 				entry={entry}
 				defaults={docs.data}
-				preset={view.reminder ? presetOf(view.reminder) : undefined}
-				onCancel={() => setView(entry ? { type: 'detail', id: entry.id } : { type: 'list' })}
-				onSaved={() => done({ type: 'list' })}
+				preset={reminder ? presetOf(reminder) : undefined}
+				onCancel={() => go(entry ? ['entry', entry.id] : [])}
+				onSaved={toList}
 			/>
 		);
 	}
-	if (view.type === 'detail') {
-		const entry = entries.find((candidate) => candidate.id === view.id);
-		if (entry) {
-			return (
-				<EntryDetail
-					entry={entry}
-					api={api}
-					onBack={() => setView({ type: 'list' })}
-					onEdit={() => setView({ type: 'form', id: entry.id })}
-					onDeleted={() => done({ type: 'list' })}
-				/>
-			);
-		}
+	if (entry) {
+		return (
+			<EntryDetail
+				entry={entry}
+				api={api}
+				onBack={() => go([])}
+				onEdit={() => go(['entry', entry.id, 'edit'])}
+				onDeleted={toList}
+			/>
+		);
 	}
 	return (
 		<>
-			{view.type === 'list' && view.hidden && <Notice type="success" title={m.reminders.hidden} />}
+			{hiddenNotice && <Notice type="success" title={m.reminders.hidden} />}
 			<EntryList
 				docs={docs.data}
 				api={api}
-				onOpen={(id) => setView({ type: 'detail', id })}
-				onNew={() => setView({ type: 'form' })}
-				onDocument={(reminder) => setView({ type: 'form', reminder })}
-				onDismiss={(reminder) => void dismiss(reminder)}
+				onOpen={(entryId) => go(['entry', entryId])}
+				onNew={() => go(['new'])}
+				onDocument={(next) => go(['reminder', next.id])}
+				onDismiss={(next) => void dismiss(next)}
 			/>
 		</>
 	);

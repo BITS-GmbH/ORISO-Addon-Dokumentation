@@ -16,9 +16,21 @@ export interface HostProps {
 	askerId?: string;
 	api: (path: string, init?: RequestInit) => Promise<Response>;
 	navigate: (to: string) => void;
+	/**
+	 * The app's own view, kept by the host in the browser URL and history: `path` is relative to
+	 * the app, '' is its main page. Missing on hosts before add-on location support.
+	 */
+	location?: HostLocation;
+	/** Changes `location`: a new history entry, or the current one with `replace`. */
+	navigateApp?: (to: string, options?: { replace?: boolean }) => void;
 	/** Ids from the notification button that opened the app; untrusted, the URL can be edited. */
 	params?: Record<string, string>;
 	notify: (notice: { type: 'success' | 'info' | 'warning' | 'error'; text: string; title?: string }) => void;
+}
+
+export interface HostLocation {
+	path: string;
+	params: Record<string, string>;
 }
 
 export const HostContext = createContext<HostProps | null>(null);

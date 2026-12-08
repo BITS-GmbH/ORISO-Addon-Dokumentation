@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { act, render } from '@testing-library/react';
+import { type ReactNode, useState } from 'react';
 import { vi } from 'vitest';
 import { HostContext, type HostProps } from '../src/host.ts';
 
@@ -50,3 +50,39 @@ export const renderWith = (host: HostProps, children: ReactNode) =>
 			<div className="dk">{children}</div>
 		</HostContext.Provider>
 	);
+
+/**
+ * Renders like a host that keeps the app's `location` in the browser history: `navigateApp`
+ * pushes or replaces an entry, `back()` returns to the previous one.
+ */
+export const renderRouted = (host: HostProps, children: ReactNode, path = '') => {
+	const history = [path];
+	let show: (path: string) => void = () => {};
+	function Routed() {
+		const [current, setCurrent] = useState(path);
+		show = setCurrent;
+		const navigateApp = (to: string, options?: { replace?: boolean }) => {
+			if (options?.replace) {
+				history[history.length - 1] = to;
+			} else {
+				history.push(to);
+			}
+			setCurrent(to);
+		};
+		return (
+			<HostContext.Provider value={{ ...host, location: { path: current, params: {} }, navigateApp }}>
+				<div className="dk">{children}</div>
+			</HostContext.Provider>
+		);
+	}
+	const result = render(<Routed />);
+	return {
+		...result,
+		history,
+		back: () =>
+			act(() => {
+				history.pop();
+				show(history[history.length - 1] ?? '');
+			})
+	};
+};

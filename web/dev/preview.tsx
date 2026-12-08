@@ -28,6 +28,20 @@ const notify = ({ type, text }: { type: string; text: string }) => {
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 const locale = () => (element('locale') as HTMLSelectElement).value;
 
+// Each pane keeps its add-on location in this page's URL (`?counsellor=entry/<id>`), like ORISO does.
+const locationOf = (id: string) => ({ path: new URLSearchParams(location.search).get(id) ?? '', params: {} });
+
+const navigateApp = (id: string) => (to: string, options?: { replace?: boolean }) => {
+	const search = new URLSearchParams(location.search);
+	if (to) {
+		search.set(id, to);
+	} else {
+		search.delete(id);
+	}
+	history[options?.replace ? 'replaceState' : 'pushState'](null, '', `?${search}`);
+	void updateAll();
+};
+
 const props = (id: string, as: string, slot = 'consultant.session') => ({
 	contract: 'oriso-addon/v1',
 	domElement: element(id),
@@ -46,6 +60,8 @@ const props = (id: string, as: string, slot = 'consultant.session') => ({
 			headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${await tokenFor(as)}` }
 		}),
 	navigate: (to: string) => notify({ type: 'info', text: `navigate(${to})` }),
+	location: locationOf(id),
+	navigateApp: navigateApp(id),
 	notify
 });
 
@@ -68,6 +84,17 @@ const renderAll = async () => {
 		await addon.mount(next as never);
 	}
 };
+
+const updateAll = async () => {
+	for (const [id, as] of panes) {
+		if (mounted.has(id)) {
+			const next = id === 'overview' ? props(id, as, 'consultant.navigation') : props(id, as);
+			mounted.set(id, next);
+			await addon.update(next as never);
+		}
+	}
+};
+addEventListener('popstate', () => void updateAll());
 
 const saveSettings = async () => {
 	await fetch('/dev/settings', {
