@@ -221,4 +221,51 @@ describe('Dokumentation', () => {
 			}
 		);
 	});
+
+	const documentAppointment = async (reminder: Record<string, unknown>) => {
+		const { host, calls } = fakeHost(
+			{
+				'GET /case/entries': () => ({
+					entries: [],
+					reminders: [reminder],
+					defaultVisibility: 'private',
+					toolsImport: false
+				}),
+				'POST /case/entries': (body) => entry({ ...body, id: 'new' })
+			},
+			counsellor
+		);
+		renderWith(host, <DocsApp />);
+		fireEvent.click(await screen.findByText('Ja, in Dokumentation übernehmen'));
+		fireEvent.change(await screen.findByLabelText('Betreff'), { target: { value: 'Termin' } });
+		fireEvent.click(screen.getByText('Speichern'));
+		await waitFor(() =>
+			expect(calls.some((call) => call.method === 'POST' && call.path === '/case/entries')).toBe(true)
+		);
+		return calls.find((call) => call.path === '/case/entries' && call.method === 'POST')?.body;
+	};
+
+	it('takes the duration and type of counselling of an appointment into the entry', async () => {
+		expect(
+			await documentAppointment({
+				id: 'r3',
+				interactionType: 'appointment',
+				date: '2026-12-01',
+				time: '09:30',
+				durationMinutes: 50,
+				kind: 'onsite'
+			})
+		).toMatchObject({ date: '2026-12-01', time: '09:30', durationMinutes: 50, kind: 'onsite' });
+	});
+
+	it('opens an appointment reminder without details with date and time only', async () => {
+		expect(
+			await documentAppointment({
+				id: 'r4',
+				interactionType: 'appointment',
+				date: '2026-12-01',
+				time: '09:30'
+			})
+		).toMatchObject({ date: '2026-12-01', time: '09:30', durationMinutes: null, kind: 'chat' });
+	});
 });

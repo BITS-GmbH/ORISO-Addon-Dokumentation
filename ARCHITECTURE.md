@@ -59,8 +59,9 @@ event is ignored by the unique key. The Träger comes from the service token, no
   when there is one, otherwise of all the counsellor's sessions. The AddonService caches the answer
   for its `cache-ttl`.
 - For appointments `occurredAt` is the start (UserService sends the event after the end). The
-  AddonService passes on ids, type and time only, so duration and the appointment's kind are not
-  prefilled.
+  optional `durationMinutes` (1 to 1440) and `appointmentKind` (`onsite`, `video`, `phone`, `chat`)
+  are stored on the reminder (migration 003) and prefill the entry's duration and type of
+  counselling; an invalid value is ignored, reminders stored before keep both empty.
 - `session.deleted` deletes the session's reminders, `user.deleted` those of a deleted counsellor;
   reminders older than 30 days are deleted when the next interaction arrives.
 

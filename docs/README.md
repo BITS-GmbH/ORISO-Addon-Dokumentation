@@ -16,7 +16,7 @@ Ist auch das Add-on „Beratungstools“ installiert, können Beratende Inhalte,
 
 ## Erinnerung an noch nicht dokumentierte Kontakte
 
-Nach einem Termin, einem Anruf oder einem Videoanruf im Fall erinnert das Add-on die beratende Person daran, ihn zu dokumentieren: Die App zeigt eine Zahl am Symbol, und oben in der Liste fragt es bei einem Termin „Hat der Termin am 02.12. um 14:00 stattgefunden?“. „Ja, in Dokumentation übernehmen“ öffnet einen neuen Eintrag mit Datum und Uhrzeit, „Nein“ blendet die Erinnerung aus. Bei Anruf und Videoanruf steht dort zum Beispiel „Noch nicht dokumentiert: Anruf am 02.12., 14:00“ mit „Jetzt dokumentieren“ (Datum, Uhrzeit und Beratungsart vorausgefüllt) und „Ausblenden“. Die Erinnerung verschwindet auch, sobald die Person für diesen Fall an diesem Tag einen Eintrag anlegt. Nachrichten lösen keine Erinnerung aus. Erinnerungen, die älter als 30 Tage sind, werden gelöscht.
+Nach einem Termin, einem Anruf oder einem Videoanruf im Fall erinnert das Add-on die beratende Person daran, ihn zu dokumentieren: Die App zeigt eine Zahl am Symbol, und oben in der Liste fragt es bei einem Termin „Hat der Termin am 02.12. um 14:00 stattgefunden?“. „Ja, in Dokumentation übernehmen“ öffnet einen neuen Eintrag mit Datum und Uhrzeit sowie, wenn ORISO sie mitliefert, der geplanten Dauer und der Beratungsart des Termins (vor Ort, Video, Telefon oder Chat); „Nein“ blendet die Erinnerung aus. Bei Anruf und Videoanruf steht dort zum Beispiel „Noch nicht dokumentiert: Anruf am 02.12., 14:00“ mit „Jetzt dokumentieren“ (Datum, Uhrzeit und Beratungsart vorausgefüllt) und „Ausblenden“. Die Erinnerung verschwindet auch, sobald die Person für diesen Fall an diesem Tag einen Eintrag anlegt. Nachrichten lösen keine Erinnerung aus. Erinnerungen, die älter als 30 Tage sind, werden gelöscht.
 
 ## Statistik
 
@@ -24,9 +24,8 @@ ORISO-Admin zeigt die Zahl der Dokumentationseinträge je Träger, insgesamt und
 
 ## Noch nicht enthalten
 
-- Dauer und Beratungsart eines Termins in der Erinnerung: ORISO meldet nur, dass und wann ein Termin stattfand.
 - Chatverläufe einfügen und eine Schnittstelle zu Dokumentationsprogrammen wie Patfak.
 
 ## Datenschutz
 
-Die Einträge liegen in der eigenen Datenbank des Add-ons. Wird das Konto einer ratsuchenden Person gelöscht, löscht das Add-on ihre Dokumentation mit. Erinnerungen enthalten nur Fall, beratende Person, Art und Zeitpunkt des Kontakts; sie werden mit dem Fall oder dem Konto der beratenden Person gelöscht. Anlegen und Löschen von Einträgen landen im Audit-Log von ORISO.
+Die Einträge liegen in der eigenen Datenbank des Add-ons. Wird das Konto einer ratsuchenden Person gelöscht, löscht das Add-on ihre Dokumentation mit. Erinnerungen enthalten nur Fall, beratende Person, Art und Zeitpunkt des Kontakts, bei Terminen auch Dauer und Beratungsart; sie werden mit dem Fall oder dem Konto der beratenden Person gelöscht. Anlegen und Löschen von Einträgen landen im Audit-Log von ORISO.

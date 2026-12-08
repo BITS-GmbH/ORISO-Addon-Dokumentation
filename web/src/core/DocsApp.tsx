@@ -21,8 +21,13 @@ type View =
 	{ type: 'list' } | { type: 'detail'; id: string } | { type: 'form'; id?: string; reminder?: Reminder };
 
 const presetOf = (reminder: Reminder): Partial<EntryInput> => {
-	const kind = KIND_OF_INTERACTION[reminder.interactionType];
-	return { date: reminder.date, time: reminder.time, ...(kind ? { kind } : {}) };
+	const kind = reminder.kind ?? KIND_OF_INTERACTION[reminder.interactionType];
+	return {
+		date: reminder.date,
+		time: reminder.time,
+		...(kind ? { kind } : {}),
+		...(reminder.durationMinutes ? { durationMinutes: reminder.durationMinutes } : {})
+	};
 };
 
 /** The documentation of a case (slot `consultant.session`). */

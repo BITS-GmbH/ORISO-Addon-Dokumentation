@@ -24,6 +24,8 @@ export interface NewReminder {
 	occurredAt: Date;
 	date: string;
 	time: string;
+	durationMinutes: number | null;
+	kind: Kind | null;
 }
 
 /** Whose reminders: the counsellor, in one case or (without a session) in all of theirs. */
@@ -167,8 +169,8 @@ export class Store {
 	async addReminder(reminder: NewReminder, now: Date): Promise<boolean> {
 		const result = await this.pool.query(
 			`INSERT IGNORE INTO doc_reminders (id, tenant_id, session_id, consultant_id, interaction_type,
-				occurred_at, occurred_on, occurred_time, created_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				occurred_at, occurred_on, occurred_time, duration_minutes, kind, created_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			[
 				randomUUID(),
 				reminder.tenantId,
@@ -178,6 +180,8 @@ export class Store {
 				reminder.occurredAt,
 				reminder.date,
 				reminder.time,
+				reminder.durationMinutes,
+				reminder.kind,
 				now
 			]
 		);
@@ -187,7 +191,7 @@ export class Store {
 	async reminders(owner: ReminderOwner, since: Date): Promise<Reminder[]> {
 		const rows: Row[] = await this.pool.query(
 			`SELECT r.id, r.interaction_type, DATE_FORMAT(r.occurred_on, '%Y-%m-%d') AS occurred_on,
-				TIME_FORMAT(r.occurred_time, '%H:%i') AS occurred_time
+				TIME_FORMAT(r.occurred_time, '%H:%i') AS occurred_time, r.duration_minutes, r.kind
 			 FROM doc_reminders r WHERE ${PENDING} ORDER BY r.occurred_at DESC`,
 			pendingParams(owner, since)
 		);
@@ -195,7 +199,9 @@ export class Store {
 			id: String(row.id),
 			interactionType: String(row.interaction_type) as Interaction,
 			date: String(row.occurred_on),
-			time: String(row.occurred_time)
+			time: String(row.occurred_time),
+			durationMinutes: row.duration_minutes == null ? null : Number(row.duration_minutes),
+			kind: row.kind == null ? null : (String(row.kind) as Kind)
 		}));
 	}
 

@@ -35,11 +35,21 @@ export interface DocEntry extends EntryInput {
 export const REMINDED = ['appointment', 'call', 'video_call'] as const;
 export type Interaction = (typeof REMINDED)[number];
 
-/** The type of counselling an entry for the interaction gets preset; an appointment's is not known. */
+/** The type of counselling an entry for the interaction gets preset; an appointment's comes with the event. */
 export const KIND_OF_INTERACTION: Record<Interaction, Kind | null> = {
 	appointment: null,
 	call: 'phone',
 	video_call: 'video'
+};
+
+/** `appointmentKind` of an appointment in `session.interaction`. */
+export const APPOINTMENT_KINDS = ['onsite', 'video', 'phone', 'chat'] as const;
+
+export const KIND_OF_APPOINTMENT: Record<(typeof APPOINTMENT_KINDS)[number], Kind> = {
+	onsite: 'onsite',
+	video: 'video',
+	phone: 'phone',
+	chat: 'chat'
 };
 
 /** An interaction of the counsellor in this case that has no entry on its day yet. */
@@ -49,6 +59,9 @@ export interface Reminder {
 	/** `YYYY-MM-DD` and `HH:MM` in the time zone of the service. */
 	date: string;
 	time: string;
+	/** Known for appointments announced with their details; null for older reminders. */
+	durationMinutes?: number | null;
+	kind?: Kind | null;
 }
 
 export interface CaseDocs {

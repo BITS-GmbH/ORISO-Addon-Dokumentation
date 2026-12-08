@@ -198,12 +198,25 @@ describe('reminders', () => {
 		await send(interaction({ id: 'i4', consultantId: 'jonas', interactionType: 'call' }));
 		await send(interaction({ id: 'i5', sessionId: 9999 }));
 
+		const undetailed = { durationMinutes: null, kind: null };
 		expect(await reminders(maria)).toEqual([
-			{ id: expect.any(String), interactionType: 'appointment', date: '2026-11-19', time: '14:00' },
-			{ id: expect.any(String), interactionType: 'video_call', date: '2026-11-18', time: '10:15' }
+			{
+				id: expect.any(String),
+				interactionType: 'appointment',
+				date: '2026-11-19',
+				time: '14:00',
+				...undetailed
+			},
+			{
+				id: expect.any(String),
+				interactionType: 'video_call',
+				date: '2026-11-18',
+				time: '10:15',
+				...undetailed
+			}
 		]);
 		expect(await reminders(jonas)).toEqual([
-			{ id: expect.any(String), interactionType: 'call', date: '2026-11-19', time: '14:00' }
+			{ id: expect.any(String), interactionType: 'call', date: '2026-11-19', time: '14:00', ...undetailed }
 		]);
 		expect(await badge(maria)).toEqual({ visible: true, badge: 2 });
 		expect(await badge(tokens.counsellor('maria', { sessionId: undefined }))).toEqual({
@@ -243,6 +256,27 @@ describe('reminders', () => {
 		await send(interaction({ id: 'i3' }));
 		await send({ id: 'd2', type: 'user.deleted', userId: 'maria', role: 'consultant' });
 		expect(await reminders(maria)).toEqual([]);
+	});
+
+	it('keeps the duration and type of counselling of an appointment, and ignores invalid ones', async () => {
+		await send(interaction({ durationMinutes: 50, appointmentKind: 'onsite' }));
+		await send(interaction({ id: 'i2', sessionId: 4712, durationMinutes: 1441, appointmentKind: 'fax' }));
+		await send(interaction({ id: 'i3', sessionId: 4713, durationMinutes: '50', appointmentKind: 'phone' }));
+		await send(
+			interaction({ id: 'i4', interactionType: 'call', durationMinutes: 5, appointmentKind: 'chat' })
+		);
+
+		expect(await reminders(maria)).toEqual([
+			expect.objectContaining({ interactionType: 'appointment', durationMinutes: 50, kind: 'onsite' }),
+			expect.objectContaining({ interactionType: 'call', durationMinutes: null, kind: null })
+		]);
+		const inCase = (sessionId: number) => tokens.counsellor('maria', { sessionId });
+		expect(await reminders(inCase(4712))).toEqual([
+			expect.objectContaining({ durationMinutes: null, kind: null })
+		]);
+		expect(await reminders(inCase(4713))).toEqual([
+			expect.objectContaining({ durationMinutes: null, kind: 'phone' })
+		]);
 	});
 
 	it('takes the Träger from the service token and ignores malformed interactions', async () => {
