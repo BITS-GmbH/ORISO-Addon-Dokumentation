@@ -110,7 +110,9 @@ export const ti: Catalogue = {
 	},
 	appointmentNotification: {
 		title: 'ቆጸራ ሰንድ',
-		text: 'ቆጸራ {date} ሰዓት {time} ተወዲኡ። ተኻይዱ ድዩ? እንተ ተኻይዱ ሕጂ ኣብ ሰነድ ከተእትውዎ ትኽእሉ ኢኹም።'
+		text: 'ቆጸራ {date} ሰዓት {time} ተወዲኡ። ተኻይዱ ድዩ? እንተ ተኻይዱ ሕጂ ኣብ ሰነድ ከተእትውዎ ትኽእሉ ኢኹም።',
+		yes: 'እወ፣ ሰንድ',
+		no: 'ኣይፋል፣ ኣይተኻየደን'
 	},
 	reminders: {
 		title: 'ገና ኣይተሰነደን',
@@ -121,7 +123,8 @@ export const ti: Catalogue = {
 		call: 'ጻውዒት {date}, {time}',
 		video_call: 'ናይ ቪድዮ ጻውዒት {date}, {time}',
 		document: 'ሕጂ ሰንድ',
-		dismiss: 'ሕባእ'
+		dismiss: 'ሕባእ',
+		hidden: 'መዘኻኸሪ ተሓቢኡ'
 	},
 	masterData: {
 		title: 'መሰረታዊ ሓበሬታ',

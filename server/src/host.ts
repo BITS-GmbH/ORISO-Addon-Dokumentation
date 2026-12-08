@@ -10,6 +10,16 @@ export interface HostNotification {
 	title: Localized;
 	text: Localized;
 	target: { slot: string };
+	/**
+	 * At most two buttons instead of the default one. Params end up in the counsellor's feed in
+	 * plain text: ids only, never personal data.
+	 */
+	actions?: HostNotificationAction[];
+}
+
+export interface HostNotificationAction {
+	label: Localized;
+	target: { appId: string; slot: string; params?: Record<string, string> };
 }
 
 export interface HostAudit {

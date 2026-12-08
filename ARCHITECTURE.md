@@ -134,6 +134,13 @@ event is ignored by the unique key. The Träger comes from the service token, no
   since the notification may go out by e-mail. Any refusal or failure (older AddonService: 400 or
   403; reassigned: 422; already sent: 409) is logged at info and never fails the event, so the
   reminder is kept and the event not redelivered for it.
+- The notification carries two `actions`, "Ja, dokumentieren" and "Nein, hat nicht stattgefunden",
+  both to `consultant.session` with the params `{reminder: <id>, answer: yes|no}` (ids only: the
+  feed stores params in plain text). The host passes them to the app as the prop `params`; `DocsApp`
+  opens the prefilled form for `yes` and dismisses the reminder for `no` ("Erinnerung
+  ausgeblendet"), each only for a pending reminder of the counsellor in this case, and answers each
+  params object once. Unknown or old ids are ignored and the list is shown. Older AddonServices
+  ignore `actions`; the host then shows one button to the app.
 - `session.deleted` deletes the session's reminders, `user.deleted` those of a deleted counsellor;
   reminders older than 30 days are deleted when the next interaction arrives.
 

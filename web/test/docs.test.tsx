@@ -257,6 +257,58 @@ describe('Dokumentation', () => {
 		).toMatchObject({ date: '2026-12-01', time: '09:30', durationMinutes: 50, kind: 'onsite' });
 	});
 
+	describe('answers from the ORISO notification', () => {
+		const appointment = {
+			id: 'r5',
+			interactionType: 'appointment',
+			date: '2026-12-08',
+			time: '10:00',
+			durationMinutes: 45
+		};
+		const answering = (params: Record<string, string>) => {
+			let reminders = [appointment];
+			const fake = fakeHost(
+				{
+					'GET /case/entries': () => ({
+						entries: [entry()],
+						reminders,
+						defaultVisibility: 'private',
+						toolsImport: false
+					}),
+					'POST /case/reminders/r5/dismiss': () => {
+						reminders = [];
+						return undefined;
+					}
+				},
+				{ ...counsellor, params }
+			);
+			renderWith(fake.host, <DocsApp />);
+			return fake;
+		};
+
+		it('opens the prefilled entry for "Ja, dokumentieren"', async () => {
+			answering({ reminder: 'r5', answer: 'yes' });
+			expect(await screen.findByLabelText('Betreff')).toBeTruthy();
+			expect((screen.getByLabelText('Datum') as HTMLInputElement).value).toBe('2026-12-08');
+		});
+
+		it('hides the reminder for "Nein, hat nicht stattgefunden" and says so', async () => {
+			const { calls } = answering({ reminder: 'r5', answer: 'no' });
+			expect(await screen.findByText('Erinnerung ausgeblendet')).toBeTruthy();
+			expect(calls.filter((call) => call.path === '/case/reminders/r5/dismiss')).toHaveLength(1);
+			await waitFor(() => expect(screen.queryByText(/Termin am 08\.12\./)).toBeNull());
+			expect(screen.getByText('Erstgespräch')).toBeTruthy();
+		});
+
+		it('shows the list for a reminder that is gone or unknown', async () => {
+			const { calls } = answering({ reminder: 'r-unknown', answer: 'no' });
+			expect(await screen.findByText('Erstgespräch')).toBeTruthy();
+			expect(screen.getByText('Hat der Termin am 08.12. um 10:00 stattgefunden?')).toBeTruthy();
+			expect(screen.queryByText('Erinnerung ausgeblendet')).toBeNull();
+			expect(calls.some((call) => call.path.includes('/dismiss'))).toBe(false);
+		});
+	});
+
 	it('opens an appointment reminder without details with date and time only', async () => {
 		expect(
 			await documentAppointment({

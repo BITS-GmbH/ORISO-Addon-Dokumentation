@@ -124,7 +124,9 @@ export const ru: Catalogue = {
 	},
 	appointmentNotification: {
 		title: 'Задокументировать встречу',
-		text: 'Встреча {date} в {time} завершилась. Она состоялась? Тогда вы можете сейчас внести её в документацию.'
+		text: 'Встреча {date} в {time} завершилась. Она состоялась? Тогда вы можете сейчас внести её в документацию.',
+		yes: 'Да, задокументировать',
+		no: 'Нет, не состоялась'
 	},
 	reminders: {
 		title: 'Ещё не задокументировано',
@@ -135,7 +137,8 @@ export const ru: Catalogue = {
 		call: 'Звонок {date}, {time}',
 		video_call: 'Видеозвонок {date}, {time}',
 		document: 'Задокументировать',
-		dismiss: 'Скрыть'
+		dismiss: 'Скрыть',
+		hidden: 'Напоминание скрыто'
 	},
 	masterData: {
 		title: 'Основные данные',

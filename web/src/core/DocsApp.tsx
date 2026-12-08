@@ -13,14 +13,16 @@ import { formatDay, formatDayMonth, formatMinutes } from '../../../shared/days.t
 import { notesHtml, notesText } from '../../../shared/notes.ts';
 import type { I18n } from '../../../shared/i18n/index.ts';
 import { ApiError, docsApi, type DocsApi } from '../api.ts';
-import { useHost, useI18n } from '../host.ts';
+import { useHost, useI18n, type HostProps } from '../host.ts';
 import { BackButton, DangerButton, Pill, useLoad } from '../ui.tsx';
 import { EntryForm } from './EntryForm.tsx';
 import { MasterData } from './MasterData.tsx';
 import { RichTextView } from './RichText.tsx';
 
 type View =
-	{ type: 'list' } | { type: 'detail'; id: string } | { type: 'form'; id?: string; reminder?: Reminder };
+	| { type: 'list'; hidden?: boolean }
+	| { type: 'detail'; id: string }
+	| { type: 'form'; id?: string; reminder?: Reminder };
 
 const presetOf = (reminder: Reminder): Partial<EntryInput> => {
 	const kind = reminder.kind ?? KIND_OF_INTERACTION[reminder.interactionType];
@@ -40,6 +42,39 @@ export function DocsApp() {
 	const api = useMemo(() => docsApi(host.api, i18n.lang), [host.api, i18n.lang]);
 	const docs = useLoad(api.load, [api]);
 	const [view, setView] = useState<View>({ type: 'list' });
+	const [answered, setAnswered] = useState<HostProps['params']>(undefined);
+	const [dismissing, setDismissing] = useState<string | null>(null);
+	const dismissed = useRef<string | null>(null);
+
+	// "Ja, dokumentieren" / "Nein, hat nicht stattgefunden" on the ORISO notification. A reminder
+	// that is gone or not this counsellor's in this case is ignored: the list shows what is left.
+	if (host.params && host.params !== answered && docs.data) {
+		const params = host.params;
+		const reminder = docs.data.reminders.find((candidate) => candidate.id === params.reminder);
+		setAnswered(params);
+		if (reminder && params.answer === 'yes') {
+			setView({ type: 'form', reminder });
+		} else if (reminder && params.answer === 'no') {
+			setView({ type: 'list' });
+			setDismissing(reminder.id);
+		}
+	}
+
+	useEffect(() => {
+		if (!dismissing || dismissed.current === dismissing) {
+			return;
+		}
+		dismissed.current = dismissing;
+		void (async () => {
+			try {
+				await api.dismiss(dismissing);
+				setView((current) => (current.type === 'list' ? { type: 'list', hidden: true } : current));
+			} catch {
+				host.notify({ type: 'error', text: m.common.tryAgain });
+			}
+			void docs.reload();
+		})();
+	}, [dismissing, api, docs, host, m]);
 
 	if (docs.error && !docs.data) {
 		return (
@@ -95,14 +130,17 @@ export function DocsApp() {
 		}
 	}
 	return (
-		<EntryList
-			docs={docs.data}
-			api={api}
-			onOpen={(id) => setView({ type: 'detail', id })}
-			onNew={() => setView({ type: 'form' })}
-			onDocument={(reminder) => setView({ type: 'form', reminder })}
-			onDismiss={(reminder) => void dismiss(reminder)}
-		/>
+		<>
+			{view.type === 'list' && view.hidden && <Notice type="success" title={m.reminders.hidden} />}
+			<EntryList
+				docs={docs.data}
+				api={api}
+				onOpen={(id) => setView({ type: 'detail', id })}
+				onNew={() => setView({ type: 'form' })}
+				onDocument={(reminder) => setView({ type: 'form', reminder })}
+				onDismiss={(reminder) => void dismiss(reminder)}
+			/>
+		</>
 	);
 }
 

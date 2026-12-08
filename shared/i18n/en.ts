@@ -124,7 +124,9 @@ export const en: Complete = {
 	},
 	appointmentNotification: {
 		title: 'Document appointment',
-		text: 'The appointment on {date} at {time} is over. Did it take place? Then you can record it in the documentation now.'
+		text: 'The appointment on {date} at {time} is over. Did it take place? Then you can record it in the documentation now.',
+		yes: 'Yes, document it',
+		no: 'No, it did not take place'
 	},
 	reminders: {
 		title: 'Not documented yet',
@@ -135,7 +137,8 @@ export const en: Complete = {
 		call: 'Call on {date}, {time}',
 		video_call: 'Video call on {date}, {time}',
 		document: 'Document now',
-		dismiss: 'Hide'
+		dismiss: 'Hide',
+		hidden: 'Reminder hidden'
 	},
 	masterData: {
 		title: 'Master data',

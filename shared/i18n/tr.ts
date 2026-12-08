@@ -124,7 +124,9 @@ export const tr: Catalogue = {
 	},
 	appointmentNotification: {
 		title: 'Randevuyu belgele',
-		text: '{date} tarihli, saat {time} randevusu sona erdi. Gerçekleşti mi? O zaman şimdi belgelere kaydedebilirsiniz.'
+		text: '{date} tarihli, saat {time} randevusu sona erdi. Gerçekleşti mi? O zaman şimdi belgelere kaydedebilirsiniz.',
+		yes: 'Evet, belgele',
+		no: 'Hayır, gerçekleşmedi'
 	},
 	reminders: {
 		title: 'Henüz belgelenmedi',
@@ -135,7 +137,8 @@ export const tr: Catalogue = {
 		call: 'Arama: {date}, {time}',
 		video_call: 'Görüntülü arama: {date}, {time}',
 		document: 'Şimdi belgele',
-		dismiss: 'Gizle'
+		dismiss: 'Gizle',
+		hidden: 'Hatırlatma gizlendi'
 	},
 	masterData: {
 		title: 'Temel bilgiler',

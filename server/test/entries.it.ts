@@ -344,8 +344,34 @@ describe('reminders', () => {
 			text: expect.objectContaining({
 				de: 'Der Termin am 19.11.2026 um 14:00 ist vorbei. Hat er stattgefunden? Dann können Sie ihn jetzt in der Dokumentation erfassen.'
 			}),
-			target: { slot: 'consultant.session' }
+			target: { slot: 'consultant.session' },
+			actions: [
+				{
+					label: expect.objectContaining({ de: 'Ja, dokumentieren' }),
+					target: {
+						appId: 'documentation',
+						slot: 'consultant.session',
+						params: { reminder: expect.any(String), answer: 'yes' }
+					}
+				},
+				{
+					label: expect.objectContaining({ de: 'Nein, hat nicht stattgefunden' }),
+					target: {
+						appId: 'documentation',
+						slot: 'consultant.session',
+						params: { reminder: expect.any(String), answer: 'no' }
+					}
+				}
+			]
 		});
+		const [stored] = await reminders(tokens.counsellor('maria', { sessionId: 4711 }));
+		for (const action of notification?.actions ?? []) {
+			expect(action.target.params?.reminder).toBe(stored?.id);
+			expect(Object.keys(action.label).sort()).toEqual(['de', 'en', 'fr', 'ru', 'ti', 'tr']);
+			for (const label of Object.values(action.label)) {
+				expect(label?.length).toBeLessThanOrEqual(40);
+			}
+		}
 		expect(Object.keys(notification?.title ?? {}).sort()).toEqual(['de', 'en', 'fr', 'ru', 'ti', 'tr']);
 		expect(Object.keys(notification?.text ?? {}).sort()).toEqual(['de', 'en', 'fr', 'ru', 'ti', 'tr']);
 		for (const text of Object.values(notification?.text ?? {})) {

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { APPOINTMENT_KINDS, KIND_OF_APPOINTMENT, KINDS, LIMITS, REMINDED } from '../../../shared/api.ts';
 import { localized, type I18n } from '../../../shared/i18n/index.ts';
 import { HttpError, type Core } from '../app.ts';
+import type { HostNotificationAction } from '../host.ts';
+import type { NewReminder } from '../store.ts';
 import { hasRole, isCounsellor, SERVICE_ROLE, type Claims } from '../auth.ts';
 import { APP_ID, SLOTS } from '../core/manifest.ts';
 import { localParts, remindersSince } from '../core/reminders.ts';
@@ -24,15 +26,26 @@ const interactionBody = z.object({
 });
 
 /**
+ * "Ja, dokumentieren" and "Nein, hat nicht stattgefunden" on the notification: both open the case
+ * view's panel with the reminder's id, which the app answers there (see DocsApp).
+ */
+const reminderActions = (reminderId: string): HostNotificationAction[] =>
+	(['yes', 'no'] as const).map((answer) => ({
+		label: localized(({ m }) => m.appointmentNotification[answer]),
+		target: { appId: APP_ID, slot: SLOTS.consultantSession, params: { reminder: reminderId, answer } }
+	}));
+
+/**
  * Asks the counsellor of an ended appointment to document it, as an ORISO notification that may go
- * out by e-mail: date and time only, nothing about the client. The reminder is stored either way,
- * so a refused or failed notification (older AddonService, counsellor reassigned, already sent) is
- * only logged and never fails the event.
+ * out by e-mail: date and time only, nothing about the client; the buttons carry the reminder's id.
+ * The reminder is stored either way, so a refused or failed notification (older AddonService,
+ * counsellor reassigned, already sent) is only logged and never fails the event.
  */
 const notifyCounsellor = async (
 	core: Core,
 	claims: Claims,
 	occurredAt: Date,
+	reminderId: string | null,
 	log: (message: string) => void
 ): Promise<void> => {
 	try {
@@ -47,7 +60,8 @@ const notifyCounsellor = async (
 			important: true,
 			title: localized(({ m }) => m.appointmentNotification.title),
 			text: localized((i18n) => i18n.t(i18n.m.appointmentNotification.text, vars(i18n))),
-			target: { slot: SLOTS.consultantSession }
+			target: { slot: SLOTS.consultantSession },
+			...(reminderId ? { actions: reminderActions(reminderId) } : {})
 		});
 		log(
 			result.ok
@@ -121,26 +135,24 @@ export const registerPlatformRoutes = (app: FastifyInstance, core: Core): void =
 			if (interaction.success && type) {
 				const occurredAt = new Date(interaction.data.occurredAt);
 				const now = core.now();
-				const added = await store.addReminder(
-					{
-						tenantId: claims.tenantId,
-						sessionId: interaction.data.sessionId,
-						consultantId: interaction.data.consultantId,
-						interactionType: type,
-						occurredAt,
-						...localParts(occurredAt, core.timeZone),
-						durationMinutes: type === 'appointment' ? (interaction.data.durationMinutes ?? null) : null,
-						kind:
-							type === 'appointment' && interaction.data.appointmentKind
-								? KIND_OF_APPOINTMENT[interaction.data.appointmentKind]
-								: null
-					},
-					now
-				);
+				const reminder: NewReminder = {
+					tenantId: claims.tenantId,
+					sessionId: interaction.data.sessionId,
+					consultantId: interaction.data.consultantId,
+					interactionType: type,
+					occurredAt,
+					...localParts(occurredAt, core.timeZone),
+					durationMinutes: type === 'appointment' ? (interaction.data.durationMinutes ?? null) : null,
+					kind:
+						type === 'appointment' && interaction.data.appointmentKind
+							? KIND_OF_APPOINTMENT[interaction.data.appointmentKind]
+							: null
+				};
+				const added = await store.addReminder(reminder, now);
 				await store.purgeReminders(remindersSince(now));
 				request.log.info(`${label} ${type}: ${added ? 'reminder stored' : 'already known'}`);
 				if (type === 'appointment') {
-					await notifyCounsellor(core, claims, occurredAt, (message) =>
+					await notifyCounsellor(core, claims, occurredAt, await store.reminderId(reminder), (message) =>
 						request.log.info(`${label}: ${message}`)
 					);
 				}

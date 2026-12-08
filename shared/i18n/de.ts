@@ -128,7 +128,9 @@ export const de = {
 	},
 	appointmentNotification: {
 		title: 'Termin dokumentieren',
-		text: 'Der Termin am {date} um {time} ist vorbei. Hat er stattgefunden? Dann können Sie ihn jetzt in der Dokumentation erfassen.'
+		text: 'Der Termin am {date} um {time} ist vorbei. Hat er stattgefunden? Dann können Sie ihn jetzt in der Dokumentation erfassen.',
+		yes: 'Ja, dokumentieren',
+		no: 'Nein, hat nicht stattgefunden'
 	},
 	reminders: {
 		title: 'Noch nicht dokumentiert',
@@ -139,7 +141,8 @@ export const de = {
 		call: 'Anruf am {date}, {time}',
 		video_call: 'Videoanruf am {date}, {time}',
 		document: 'Jetzt dokumentieren',
-		dismiss: 'Ausblenden'
+		dismiss: 'Ausblenden',
+		hidden: 'Erinnerung ausgeblendet'
 	},
 	masterData: {
 		title: 'Stammdaten',

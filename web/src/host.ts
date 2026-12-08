@@ -16,6 +16,8 @@ export interface HostProps {
 	askerId?: string;
 	api: (path: string, init?: RequestInit) => Promise<Response>;
 	navigate: (to: string) => void;
+	/** Ids from the notification button that opened the app; untrusted, the URL can be edited. */
+	params?: Record<string, string>;
 	notify: (notice: { type: 'success' | 'info' | 'warning' | 'error'; text: string; title?: string }) => void;
 }
 

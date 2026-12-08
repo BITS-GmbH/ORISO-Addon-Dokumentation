@@ -400,6 +400,22 @@ export class Store {
 		return result.affectedRows > 0;
 	}
 
+	/** The id of a stored reminder, found by the interaction it is about. */
+	async reminderId(reminder: NewReminder): Promise<string | null> {
+		const [row]: Row[] = await this.pool.query(
+			`SELECT id FROM doc_reminders
+			 WHERE tenant_id = ? AND session_id = ? AND consultant_id = ? AND interaction_type = ? AND occurred_at = ?`,
+			[
+				reminder.tenantId,
+				reminder.sessionId,
+				reminder.consultantId,
+				reminder.interactionType,
+				reminder.occurredAt
+			]
+		);
+		return row ? String(row.id) : null;
+	}
+
 	async reminders(owner: ReminderOwner, since: Date): Promise<PendingReminder[]> {
 		const rows: Row[] = await this.pool.query(
 			`SELECT r.id, r.session_id, r.interaction_type, DATE_FORMAT(r.occurred_on, '%Y-%m-%d') AS occurred_on,

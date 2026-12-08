@@ -124,7 +124,9 @@ export const fr: Catalogue = {
 	},
 	appointmentNotification: {
 		title: 'Documenter le rendez-vous',
-		text: 'Le rendez-vous du {date} à {time} est terminé. A-t-il eu lieu ? Vous pouvez alors le saisir dès maintenant dans la documentation.'
+		text: 'Le rendez-vous du {date} à {time} est terminé. A-t-il eu lieu ? Vous pouvez alors le saisir dès maintenant dans la documentation.',
+		yes: 'Oui, documenter',
+		no: 'Non, il n’a pas eu lieu'
 	},
 	reminders: {
 		title: 'Pas encore documenté',
@@ -135,7 +137,8 @@ export const fr: Catalogue = {
 		call: 'Appel le {date}, {time}',
 		video_call: 'Appel vidéo le {date}, {time}',
 		document: 'Documenter maintenant',
-		dismiss: 'Masquer'
+		dismiss: 'Masquer',
+		hidden: 'Rappel masqué'
 	},
 	masterData: {
 		title: 'Données de base',
