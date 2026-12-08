@@ -57,8 +57,8 @@ export const CSS = `
 .dk-pill--new { background: var(--dk-new-soft); color: var(--dk-new); }
 
 .dk-danger { display: contents; }
-.dk .dk-danger button { background: var(--dk-error); border-color: var(--dk-error); color: #fff; }
-.dk .dk-danger button:hover { background: color-mix(in srgb, var(--dk-error) 88%, #000); }
+.dk .dk-danger button { background: var(--dk-error); border-color: var(--dk-error); color: var(--m3-on-error, #fff); }
+.dk .dk-danger button:hover { background: color-mix(in srgb, var(--dk-error) 88%, var(--m3-on-error, #000)); }
 .dk-confirm { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--dk-surface-low); border: 1px solid var(--dk-outline-soft); font-size: 14px; }
 .dk-confirm p { margin: 0; }
 .dk-confirm:focus { outline: none; }
