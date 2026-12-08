@@ -16,14 +16,19 @@ export const plainText = (text: string): string => text.replace(/^#{1,6} +/gm, '
 
 export interface ToolsClient {
 	available: boolean;
-	sources(claims: Claims, lang: string): Promise<ToolSource[]>;
-	text(claims: Claims, tool: string, lang: string): Promise<ToolText>;
+	/** `sessionId` names the case outside a case (navigation token); in a case the token names it. */
+	sources(claims: Claims, lang: string, sessionId?: number): Promise<ToolSource[]>;
+	text(claims: Claims, tool: string, lang: string, sessionId?: number): Promise<ToolText>;
 }
+
+const queryOf = (lang: string, sessionId: number | undefined) =>
+	new URLSearchParams({ lang, ...(sessionId === undefined ? {} : { sessionId: String(sessionId) }) });
 
 /**
  * Reads shared tool content from the Beratungstools add-on inside the cluster. The counsellor's
  * token for this add-on is passed on; Beratungstools accepts it on its internal routes only
- * (`TRUSTED_READERS`) and checks the case and the client's share itself.
+ * (`TRUSTED_READERS`) and checks the case and the client's share itself. Outside a case it checks
+ * that the session is one of the counsellor's own and takes the client from its own records.
  */
 export const createToolsClient = ({
 	url,
@@ -54,12 +59,11 @@ export const createToolsClient = ({
 	};
 	return {
 		available: Boolean(url),
-		sources: async (claims, lang) =>
-			(await get<{ tools: ToolSource[] }>(`/internal/case/tools?${new URLSearchParams({ lang })}`, claims))
-				.tools,
-		text: async (claims, tool, lang) => {
+		sources: async (claims, lang, sessionId) =>
+			(await get<{ tools: ToolSource[] }>(`/internal/case/tools?${queryOf(lang, sessionId)}`, claims)).tools,
+		text: async (claims, tool, lang, sessionId) => {
 			const found = await get<ToolText>(
-				`/internal/case/tools/${encodeURIComponent(tool)}/text?${new URLSearchParams({ lang })}`,
+				`/internal/case/tools/${encodeURIComponent(tool)}/text?${queryOf(lang, sessionId)}`,
 				claims
 			);
 			const html = typeof found.html === 'string' ? sanitizeNotes(found.html) : '';

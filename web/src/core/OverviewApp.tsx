@@ -438,6 +438,13 @@ function EntryView({
 	const { m, t, lang } = i18n;
 	const nameOf = useClientName();
 	const detail = useLoad(() => api.entry(id), [api, id]);
+	const tools = useMemo(
+		() => ({
+			sources: () => api.toolSources(id, lang),
+			text: (tool: string) => api.toolText(id, tool, lang)
+		}),
+		[api, id, lang]
+	);
 	const [editing, setEditing] = useState(false);
 	const heading = useRef<HTMLDivElement>(null);
 	useEffect(() => {
@@ -470,12 +477,13 @@ function EntryView({
 			</div>
 		);
 	}
-	const { entry, client } = detail.data;
+	const { entry, client, toolsImport } = detail.data;
 	if (editing && entry.mine) {
 		return (
 			<EntryForm
 				entry={entry}
-				defaults={{ defaultVisibility: entry.visibility, toolsImport: false }}
+				defaults={{ defaultVisibility: entry.visibility, toolsImport }}
+				tools={tools}
 				save={async (input) => (await api.update(entry.id, input)).entry}
 				onCancel={() => setEditing(false)}
 				onSaved={() => {

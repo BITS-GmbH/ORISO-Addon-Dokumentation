@@ -15,8 +15,10 @@ import {
 } from '../core/overview.ts';
 import type { Placement } from '../store.ts';
 import { remindersSince } from '../core/reminders.ts';
+import { allowsToolsImport } from '../core/settings.ts';
 import type { HostContext } from '../host.ts';
-import { entryBody } from './case.ts';
+import { langOf } from '../../../shared/i18n/index.ts';
+import { entryBody, langQuery, relay, toolParam } from './case.ts';
 
 /** The overview returns at most this many entries; beyond it the counsellor narrows the filters. */
 export const OVERVIEW_LIMIT = 1000;
@@ -60,7 +62,7 @@ const contextCache = (core: Core) => {
  * has no case, so which cases the counsellor may open comes from the host, never from the request.
  */
 export const registerOverviewRoutes = (app: FastifyInstance, core: Core): void => {
-	const { store } = core;
+	const { store, tools } = core;
 	const contextOf = contextCache(core);
 
 	const accessFor = async (request: FastifyRequest): Promise<Access> => {
@@ -131,11 +133,20 @@ export const registerOverviewRoutes = (app: FastifyInstance, core: Core): void =
 		return { found, open };
 	};
 
-	const detailOf = (access: Access, found: DocEntry & Placement, open: OpenCase): OverviewDetail => {
+	const toolsImportFor = async (request: FastifyRequest) =>
+		tools.available && allowsToolsImport(await core.settings(request.claims));
+
+	const detailOf = async (
+		request: FastifyRequest,
+		access: Access,
+		found: DocEntry & Placement,
+		open: OpenCase
+	): Promise<OverviewDetail> => {
 		const { askerId, agencyId: _agencyId, sessionId: _sessionId, ...entry } = found;
 		return {
 			entry: { ...entry, clientId: askerId, sessionId: open.sessionId },
-			client: clientOf(access, askerId)
+			client: clientOf(access, askerId),
+			toolsImport: await toolsImportFor(request)
 		};
 	};
 
@@ -143,7 +154,33 @@ export const registerOverviewRoutes = (app: FastifyInstance, core: Core): void =
 		const id = idOf(request);
 		const access = await accessFor(request);
 		const { found, open } = await readable(access, id);
-		return detailOf(access, found, open);
+		return detailOf(request, access, found, open);
+	});
+
+	/**
+	 * The case for "Inhalte aus den Beratungstools einfügen" in the overview: the one the entry opens
+	 * in, after the overview's access check. Only its session goes to Beratungstools, which checks
+	 * again that it is one of the counsellor's own and finds the client itself.
+	 */
+	const toolsCaseOf = async (request: FastifyRequest) => {
+		const id = idOf(request);
+		const access = await accessFor(request);
+		const { open } = await readable(access, id);
+		if (!(await toolsImportFor(request))) {
+			throw new HttpError(404, 'tools import is off');
+		}
+		return { sessionId: open.sessionId, lang: langOf(langQuery.parse(request.query).lang) };
+	};
+
+	app.get('/api/overview/entries/:id/tools', async (request) => {
+		const { sessionId, lang } = await toolsCaseOf(request);
+		return { tools: await relay(() => tools.sources(request.claims, lang, sessionId)) };
+	});
+
+	app.get('/api/overview/entries/:id/tools/:tool/text', async (request) => {
+		const tool = toolParam.parse((request.params as { tool: string }).tool);
+		const { sessionId, lang } = await toolsCaseOf(request);
+		return relay(() => tools.text(request.claims, tool, lang, sessionId));
 	});
 
 	/**
@@ -174,6 +211,6 @@ export const registerOverviewRoutes = (app: FastifyInstance, core: Core): void =
 			throw new HttpError(404, 'no such entry');
 		}
 		const after = await readable(access, id);
-		return detailOf(access, after.found, after.open);
+		return detailOf(request, access, after.found, after.open);
 	});
 };

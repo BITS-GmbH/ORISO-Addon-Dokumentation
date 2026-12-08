@@ -171,6 +171,49 @@ describe('overview edit', () => {
 	});
 });
 
+describe('overview tools import', () => {
+	const get = (sub: string, path: string) => t.call('GET', path, tokens.navigation(sub));
+
+	beforeEach(() => {
+		t.tools.sessionIds = [];
+	});
+
+	it('reads what the client of the entry shares, for the session the entry opens in', async () => {
+		const id = await write(inCase('olga'));
+		counsels('olga', [[4711, 10]], [10]);
+		expect((await get('olga', `/api/overview/entries/${id}`)).body.toolsImport).toBe(true);
+		const sources = await get('olga', `/api/overview/entries/${id}/tools?lang=de&sessionId=4800`);
+		expect(sources.status).toBe(200);
+		expect(sources.body.tools).toEqual([
+			{ id: 'goals', title: 'Ausgangssituation und Ziele', lastChangedAt: null }
+		]);
+		const text = await get('olga', `/api/overview/entries/${id}/tools/goals/text?sessionId=4800`);
+		expect(text.status).toBe(200);
+		expect(text.body.text).toBe('Mein Ziel\nWeniger trinken.');
+		expect(t.tools.sessionIds).toEqual([4711, 4711]);
+		expect((await get('olga', `/api/overview/entries/${id}/tools/balance/text`)).status).toBe(403);
+	});
+
+	it('checks the overview access for the entry before asking the Beratungstools', async () => {
+		const foreign = await write(inCase('paul', { askerId: 'asker-2', sessionId: 4800 }));
+		const other = await write(inCase('quentin'), { subject: 'privat von quentin' });
+		counsels('paul', [[4711, 10]], [10]);
+		expect((await get('paul', `/api/overview/entries/${foreign}/tools`)).status).toBe(404);
+		expect((await get('paul', `/api/overview/entries/${other}/tools/goals/text`)).status).toBe(404);
+		expect((await t.call('GET', `/api/overview/entries/${other}/tools`, tokens.asker())).status).toBe(403);
+		expect(t.tools.sessionIds).toEqual([]);
+	});
+
+	it('is off with the setting', async () => {
+		const id = await write(inCase('rita'));
+		counsels('rita', [[4711, 10]], [10]);
+		t.host.settingsValue = { toolsImport: false };
+		expect((await get('rita', `/api/overview/entries/${id}`)).body.toolsImport).toBe(false);
+		expect((await get('rita', `/api/overview/entries/${id}/tools`)).status).toBe(404);
+		expect(t.tools.sessionIds).toEqual([]);
+	});
+});
+
 describe('overview filters', () => {
 	beforeEach(async () => {
 		const gerd = inCase('gerd');

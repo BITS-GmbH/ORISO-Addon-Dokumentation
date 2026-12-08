@@ -94,25 +94,34 @@ export class FakeHost implements Host {
 	}
 }
 
-/** Shared tools as the Beratungstools add-on would answer, keyed by the client. */
+/**
+ * Shared tools as the Beratungstools add-on would answer, keyed by the client: in a case the
+ * token's client, outside a case the client Beratungstools knows for the session.
+ */
 export class FakeTools implements ToolsClient {
 	available = true;
-	shared: Record<string, Array<{ id: string; title: string; text: string }>> = {
+	shared: Record<string, Array<{ id: string; title: string; text: string; html?: string }>> = {
 		'asker-1': [{ id: 'goals', title: 'Ausgangssituation und Ziele', text: 'Mein Ziel\nWeniger trinken.' }]
 	};
+	sessions: Record<number, string> = { 4711: 'asker-1', 4800: 'asker-2' };
 	tokens: string[] = [];
+	sessionIds: Array<number | undefined> = [];
 
-	async sources(claims: { token: string; askerId?: string }) {
+	private sharedOf(claims: { token: string; askerId?: string }, sessionId: number | undefined) {
 		this.tokens.push(claims.token);
-		return (this.shared[claims.askerId ?? ''] ?? []).map(({ id, title }) => ({
-			id,
-			title,
-			lastChangedAt: null
-		}));
+		this.sessionIds.push(sessionId);
+		const askerId = sessionId === undefined ? claims.askerId : this.sessions[sessionId];
+		if (!askerId) {
+			throw new ToolsError(404, 'not shared');
+		}
+		return this.shared[askerId] ?? [];
 	}
-	async text(claims: { token: string; askerId?: string }, tool: string) {
-		this.tokens.push(claims.token);
-		const found = (this.shared[claims.askerId ?? ''] ?? []).find((candidate) => candidate.id === tool);
+
+	async sources(claims: { token: string; askerId?: string }, _lang: string, sessionId?: number) {
+		return this.sharedOf(claims, sessionId).map(({ id, title }) => ({ id, title, lastChangedAt: null }));
+	}
+	async text(claims: { token: string; askerId?: string }, tool: string, _lang: string, sessionId?: number) {
+		const found = this.sharedOf(claims, sessionId).find((candidate) => candidate.id === tool);
 		if (!found) {
 			throw new ToolsError(403, 'not shared');
 		}

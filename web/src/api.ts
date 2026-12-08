@@ -70,7 +70,19 @@ export const overviewApi = (api: Call) => ({
 	},
 	entry: (id: string) => request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`),
 	update: (id: string, input: EntryInput) =>
-		request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`, 'PUT', input)
+		request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`, 'PUT', input),
+	toolSources: async (id: string, lang: string) =>
+		(
+			await request<{ tools: ToolSource[] }>(
+				api,
+				`/overview/entries/${encodeURIComponent(id)}/tools?${new URLSearchParams({ lang })}`
+			)
+		).tools,
+	toolText: (id: string, tool: string, lang: string) =>
+		request<ToolText>(
+			api,
+			`/overview/entries/${encodeURIComponent(id)}/tools/${encodeURIComponent(tool)}/text?${new URLSearchParams({ lang })}`
+		)
 });
 
 export type OverviewApi = ReturnType<typeof overviewApi>;

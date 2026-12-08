@@ -77,8 +77,13 @@ open, and is checked on the server for every request:
   neither here nor in the case.
 - Delete stays in the case: the case writes `documentation.deleted` to the audit log with subject
   `asker`, which the AddonService resolves from the token's client; a navigation token has none,
-  so the overview could only audit without the client. The UI says so ("Löschen können Sie den Eintrag im Fall."). The tools
-  import needs a case token too and is off in the overview's form.
+  so the overview could only audit without the client. The UI says so ("Löschen können Sie den Eintrag im Fall.").
+- The tools import works in the overview's edit form too, through
+  `GET /api/overview/entries/<id>/tools?lang=` and `GET /api/overview/entries/<id>/tools/<tool>/text?lang=`.
+  Both run the detail route's check first (else 404) and honour the `toolsImport` setting (else
+  404; the detail says `toolsImport`). They pass Beratungstools only the session of the case the
+  entry opens in, taken from the stored entry and the access check, never from the request; see
+  "Reading from Beratungstools".
 - The web app asks for the last 30 days by default (`from`), sorts newest first again on the
   client (date, time with timeless entries last on their day, creation time), and groups clients
   by their newest entry. Pending reminders come regardless of the period and stay on top.
@@ -108,6 +113,11 @@ cluster, not through the AddonService (ADR-034 has no add-on to add-on route). H
   `TRUSTED_READERS`; all its other routes still require its own audience. It checks the case and the
   client's share itself, exactly as for its own counsellor view, so a tool appears only while the
   client shares it.
+- Outside a case (the overview) the token is a navigation token without session or client. This
+  add-on then adds `sessionId=<id>` of the entry's case, and Beratungstools authorizes it with the
+  rule of its own "Meine Ratsuchenden": the session must be the counsellor's own per its host
+  context, the client comes from its own session mapping (404 when unknown or not the
+  counsellor's), and then the same share check as in the case.
 - `GET /internal/case/tools?lang=` lists the readable tools, `GET /internal/case/tools/<id>/text?lang=`
   returns the content of the tool's counsellor export as plain text and, since Beratungstools
   offers it, as formatted HTML (`html`, with tables where they fit). Neither marks entries as seen.

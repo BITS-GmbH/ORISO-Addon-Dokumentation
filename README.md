@@ -6,7 +6,7 @@ document each counselling contact of a case: subject, date, time, duration, type
 and observations, private or visible to colleagues of the same agency. "Meine Dokumentation" in the
 counsellor's navigation lists every entry they may see across all their cases. Shared content from the
 [Beratungstools](https://github.com/BITS-GmbH/ORISO-Addon-Beratungstools) add-on can be inserted
-into an entry. Design: [ARCHITECTURE.md](ARCHITECTURE.md). Description for admins:
+into an entry, in the case and in the overview. Design: [ARCHITECTURE.md](ARCHITECTURE.md). Description for admins:
 [docs/README.md](docs/README.md).
 
 ## Layout

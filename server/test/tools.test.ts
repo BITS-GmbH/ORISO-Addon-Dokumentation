@@ -50,6 +50,13 @@ describe('Beratungstools client', () => {
 		expect(await older.text(claims, 'goals', 'de')).not.toHaveProperty('html');
 	});
 
+	it('names the session outside a case', async () => {
+		const seen: Array<{ url: string; auth: string | null }> = [];
+		const client = createToolsClient({ url: 'http://x', fetchImpl: respond(200, { tools: [] }, seen) });
+		await client.sources(claims, 'de', 4711);
+		expect(seen[0]?.url).toBe('http://x/internal/case/tools?lang=de&sessionId=4711');
+	});
+
 	it('tells not shared from not reachable', async () => {
 		const refused = createToolsClient({ url: 'http://x', fetchImpl: respond(403, {}) });
 		await expect(refused.sources(claims, 'de')).rejects.toMatchObject({ status: 403 });

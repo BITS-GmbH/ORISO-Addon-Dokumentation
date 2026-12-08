@@ -44,7 +44,21 @@ export const entryBody = z
 		return { ...input, notes };
 	}) satisfies z.ZodType<EntryInput>;
 
-const langQuery = z.object({ lang: z.string().max(20).optional() });
+export const langQuery = z.object({ lang: z.string().max(20).optional() });
+
+export const toolParam = z.string().regex(/^[a-z-]{1,40}$/);
+
+/** Passes on what Beratungstools answered: unreachable stays 502, anything not readable is 403. */
+export const relay = async <T>(call: () => Promise<T>): Promise<T> => {
+	try {
+		return await call();
+	} catch (error) {
+		if (error instanceof ToolsError) {
+			throw new HttpError(error.status === 502 ? 502 : 403, error.message);
+		}
+		throw error;
+	}
+};
 
 /**
  * The documentation of a case. The client and agency come from the token, which the AddonService
@@ -195,17 +209,6 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 		return langOf(langQuery.parse(request.query).lang);
 	};
 
-	const relay = async <T>(call: () => Promise<T>): Promise<T> => {
-		try {
-			return await call();
-		} catch (error) {
-			if (error instanceof ToolsError) {
-				throw new HttpError(error.status === 502 ? 502 : 403, error.message);
-			}
-			throw error;
-		}
-	};
-
 	app.get('/api/case/tools', async (request) => {
 		const lang = await toolsFor(request);
 		return { tools: await relay(() => tools.sources(request.claims, lang)) };
@@ -213,10 +216,7 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 
 	app.get('/api/case/tools/:tool/text', async (request) => {
 		const lang = await toolsFor(request);
-		const tool = z
-			.string()
-			.regex(/^[a-z-]{1,40}$/)
-			.parse((request.params as { tool: string }).tool);
+		const tool = toolParam.parse((request.params as { tool: string }).tool);
 		return relay(() => tools.text(request.claims, tool, lang));
 	});
 };

@@ -10,7 +10,7 @@ import {
 	TextField
 } from '@oriso/web-kit';
 import type { Editor } from '@tiptap/core';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
 	KINDS,
 	LIMITS,
@@ -18,6 +18,7 @@ import {
 	type DocEntry,
 	type EntryInput,
 	type Kind,
+	type ToolSource,
 	type ToolText,
 	type Visibility
 } from '../../../shared/api.ts';
@@ -28,6 +29,11 @@ import { useHost, useI18n } from '../host.ts';
 import { BackButton, TimeField, useLoad } from '../ui.tsx';
 import { RichTextEditor } from './RichText.tsx';
 
+export interface ToolsSource {
+	sources: () => Promise<ToolSource[]>;
+	text: (tool: string) => Promise<ToolText>;
+}
+
 interface Props {
 	/** Creates the entry, or changes `entry` when there is one. */
 	save: (input: EntryInput) => Promise<DocEntry>;
@@ -35,6 +41,8 @@ interface Props {
 	defaults: Pick<CaseDocs, 'defaultVisibility' | 'toolsImport'>;
 	/** Values a new entry starts with, e.g. those of an interaction to document. */
 	preset?: Partial<EntryInput>;
+	/** Where shared tool content comes from; the case's routes unless given. */
+	tools?: ToolsSource;
 	onCancel: () => void;
 	onSaved: (entry: DocEntry) => void;
 }
@@ -77,7 +85,7 @@ const toolHtml = ({ title, text, html }: ToolText) =>
 	`<h3>${escapeHtml(title)}</h3>${html ?? textToHtml(text)}`;
 
 /** A new documentation entry or a change to one of the counsellor's own entries. */
-export function EntryForm({ save: persist, entry, defaults, preset, onCancel, onSaved }: Props) {
+export function EntryForm({ save: persist, entry, defaults, preset, tools, onCancel, onSaved }: Props) {
 	const host = useHost();
 	const { m } = useI18n();
 	const [input, setInput] = useState<EntryInput>(
@@ -192,7 +200,7 @@ export function EntryForm({ save: persist, entry, defaults, preset, onCancel, on
 							{m.tools.insert}
 						</button>
 					</div>
-					{toolsOpen && <ToolsPicker onInsert={insert} onClose={() => setToolsOpen(false)} />}
+					{toolsOpen && <ToolsPicker tools={tools} onInsert={insert} onClose={() => setToolsOpen(false)} />}
 				</div>
 			)}
 			<RadioGroup
@@ -216,18 +224,32 @@ export function EntryForm({ save: persist, entry, defaults, preset, onCancel, on
 	);
 }
 
-function ToolsPicker({ onInsert, onClose }: { onInsert: (tool: ToolText) => void; onClose: () => void }) {
+function ToolsPicker({
+	tools,
+	onInsert,
+	onClose
+}: {
+	tools: ToolsSource | undefined;
+	onInsert: (tool: ToolText) => void;
+	onClose: () => void;
+}) {
 	const host = useHost();
 	const i18n = useI18n();
 	const { m, t } = i18n;
-	const api = docsApi(host.api, i18n.lang);
-	const { data, error } = useLoad(api.toolSources, [host.api, i18n.lang]);
+	const source = useMemo((): ToolsSource => {
+		if (tools) {
+			return tools;
+		}
+		const api = docsApi(host.api, i18n.lang);
+		return { sources: api.toolSources, text: api.toolText };
+	}, [tools, host.api, i18n.lang]);
+	const { data, error } = useLoad(source.sources, [source]);
 	const [loading, setLoading] = useState<string | null>(null);
 
 	const pick = async (id: string) => {
 		setLoading(id);
 		try {
-			const tool = await api.toolText(id);
+			const tool = await source.text(id);
 			onInsert(tool);
 			host.notify({ type: 'success', text: t(m.tools.inserted, { title: tool.title }) });
 			onClose();

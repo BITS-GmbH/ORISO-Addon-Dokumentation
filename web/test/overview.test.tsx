@@ -310,4 +310,53 @@ describe('Meine Dokumentation', () => {
 		fireEvent.click(screen.getByText('Zur Übersicht'));
 		expect(await screen.findByText('Abschluss geändert')).toBeTruthy();
 	});
+
+	it('inserts shared tool content into an own entry through the routes of that entry', async () => {
+		let current = {
+			...entry('1', { subject: 'Abschluss', date: '2026-11-20', visibility: 'private' }),
+			notes: '<p>alt</p>',
+			notesFormat: 'html'
+		};
+		const detail = () => ({
+			entry: current,
+			client: { id: 'asker-a', label: 'Roter Fuchs' },
+			toolsImport: true
+		});
+		const { host, calls } = fakeHost(
+			{
+				'GET /overview': () => overview,
+				'GET /overview/entries/1': detail,
+				'GET /overview/entries/1/tools': () => ({
+					tools: [{ id: 'balance', title: 'Motivationswaage', lastChangedAt: null }]
+				}),
+				'GET /overview/entries/1/tools/balance/text': () => ({
+					id: 'balance',
+					title: 'Motivationswaage',
+					text: 'CONTRA | PRO',
+					html: '<table><tbody><tr><td>Rausch</td><td>Gesundheit</td></tr></tbody></table>'
+				}),
+				'PUT /overview/entries/1': (body) => {
+					current = { ...current, ...body };
+					return detail();
+				}
+			},
+			counsellor
+		);
+		renderWith(host, <OverviewApp />);
+		fireEvent.click(await screen.findByText('Abschluss'));
+		fireEvent.click(await screen.findByText('Bearbeiten'));
+		fireEvent.click(screen.getByText('Aus Beratungstools einfügen'));
+		fireEvent.click(await screen.findByText('Motivationswaage'));
+		await waitFor(() =>
+			expect(screen.getByRole('textbox', { name: 'Beobachtungen' }).textContent).toContain('Gesundheit')
+		);
+		expect(calls.some((call) => call.path.startsWith('/case/'))).toBe(false);
+		fireEvent.click(screen.getByText('Speichern'));
+		await waitFor(() => expect(calls.some((call) => call.method === 'PUT')).toBe(true));
+		const notes = calls.find((call) => call.method === 'PUT')?.body.notes as string;
+		expect(notes).toContain('<h3>Motivationswaage</h3>');
+		expect(notes).toContain('<td><p>Rausch</p></td>');
+		expect(notes).toContain('alt');
+		expect(calls.find((call) => call.method === 'PUT')?.body.sessionId).toBeUndefined();
+	});
 });

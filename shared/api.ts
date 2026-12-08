@@ -142,4 +142,6 @@ export interface Overview {
 export interface OverviewDetail {
 	entry: DocEntry & { clientId: string; sessionId: number };
 	client: OverviewClient;
+	/** Whether the edit form offers content the client shares in the Beratungstools. */
+	toolsImport: boolean;
 }
