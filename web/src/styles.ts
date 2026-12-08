@@ -31,6 +31,7 @@ export const CSS = `
 .dk-stack { display: flex; flex-direction: column; gap: 16px; }
 .dk-stack--tight { gap: 8px; }
 .dk-row { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; }
+.dk .button__item { min-width: 120px; }
 .dk-row--between { justify-content: space-between; }
 .dk-muted { color: var(--dk-muted); }
 .dk-small { font-size: 13px; }
