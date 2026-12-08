@@ -92,7 +92,26 @@ export const ru: Catalogue = {
 		accessTeam: 'Коллеги консультационного центра',
 		save: 'Сохранить',
 		subjectMissing: 'Укажите тему.',
-		dateMissing: 'Укажите дату.'
+		dateMissing: 'Укажите дату.',
+		notesTooLong: 'Наблюдения слишком длинные. Сократите, пожалуйста, текст.'
+	},
+	editor: {
+		toolbar: 'Форматирование',
+		bold: 'Полужирный',
+		italic: 'Курсив',
+		underline: 'Подчёркнутый',
+		heading: 'Заголовок',
+		subheading: 'Подзаголовок',
+		bulletList: 'Маркированный список',
+		orderedList: 'Нумерованный список',
+		insertTable: 'Вставить таблицу',
+		addRow: 'Добавить строку',
+		addColumn: 'Добавить столбец',
+		deleteRow: 'Удалить строку',
+		deleteColumn: 'Удалить столбец',
+		deleteTable: 'Удалить таблицу',
+		undo: 'Отменить',
+		redo: 'Повторить'
 	},
 	tools: {
 		insert: 'Вставить из инструментов',

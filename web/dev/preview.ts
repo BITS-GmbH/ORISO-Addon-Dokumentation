@@ -69,7 +69,11 @@ const SHARED_TOOLS = [
 	{
 		id: 'balance',
 		title: 'Motivationswaage',
-		text: 'Motivationswert 4 (eher für eine Veränderung)\n- Vorteile einer Veränderung: Ich kann wieder klar denken. (3 Sterne)\n- Nachteile einer Veränderung: Der Rausch wird mir fehlen. (2 Sterne)\nFazit: Die Vorteile überwiegen.'
+		text: 'Motivationswert 4 (eher für eine Veränderung)\n- Vorteile einer Veränderung: Ich kann wieder klar denken. (3 Sterne)\n- Nachteile einer Veränderung: Der Rausch wird mir fehlen. (2 Sterne)\nFazit: Die Vorteile überwiegen.',
+		html:
+			'<h4>Ergebnis</h4><p>Motivationswert +4,0 (PRO-Tendenz), PRO 3 Punkte, CONTRA 2 Punkte.</p>' +
+			'<table><thead><tr><th>CONTRA Veränderung</th><th>Relevanz</th><th>PRO Veränderung</th><th>Relevanz</th></tr></thead>' +
+			'<tbody><tr><td>Der Rausch wird mir fehlen.</td><td>ziemlich wichtig (2 Punkte)</td><td>Ich kann wieder klar denken.</td><td>sehr wichtig (3 Punkte)</td></tr></tbody></table>'
 	}
 ];
 const tools: ToolsClient = {

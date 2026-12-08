@@ -78,7 +78,26 @@ export const ti: Catalogue = {
 		accessTeam: 'መሳርሕቲ ማእከል ምኽሪ',
 		save: 'ዕቀብ',
 		subjectMissing: 'በጃኹም ኣርእስቲ የእትዉ።',
-		dateMissing: 'በጃኹም ዕለት የእትዉ።'
+		dateMissing: 'በጃኹም ዕለት የእትዉ።',
+		notesTooLong: 'እቲ ዕዝብታት ኣዝዩ ነዊሕ እዩ። በጃኹም ነቲ ጽሑፍ ኣሕጽርዎ።'
+	},
+	editor: {
+		toolbar: 'ቅርጺ ጽሑፍ',
+		bold: 'ደማቕ',
+		italic: 'ዝዘንበለ',
+		underline: 'ትሕቲ መስመር',
+		heading: 'ኣርእስቲ',
+		subheading: 'ንኡስ ኣርእስቲ',
+		bulletList: 'ዝርዝር ብነጥቢ',
+		orderedList: 'ቁጽሪ ዘለዎ ዝርዝር',
+		insertTable: 'ሰንጠረዥ ኣእቱ',
+		addRow: 'መስርዕ ወስኽ',
+		addColumn: 'ዓምዲ ወስኽ',
+		deleteRow: 'መስርዕ ሰርዝ',
+		deleteColumn: 'ዓምዲ ሰርዝ',
+		deleteTable: 'ሰንጠረዥ ሰርዝ',
+		undo: 'ምምላስ',
+		redo: 'ደጊምካ ግበር'
 	},
 	tools: {
 		insert: 'ካብ መሳርሒታት ምኽሪ ኣእቱ',

@@ -10,12 +10,14 @@ import {
 	type Reminder
 } from '../../../shared/api.ts';
 import { formatDay, formatDayMonth, formatMinutes } from '../../../shared/days.ts';
+import { notesHtml, notesText } from '../../../shared/notes.ts';
 import type { I18n } from '../../../shared/i18n/index.ts';
 import { ApiError, docsApi, type DocsApi } from '../api.ts';
 import { useHost, useI18n } from '../host.ts';
 import { BackButton, DangerButton, Pill, useLoad } from '../ui.tsx';
 import { EntryForm } from './EntryForm.tsx';
 import { MasterData } from './MasterData.tsx';
+import { RichTextView } from './RichText.tsx';
 
 type View =
 	{ type: 'list' } | { type: 'detail'; id: string } | { type: 'form'; id?: string; reminder?: Reminder };
@@ -127,7 +129,9 @@ const PAGE = 20;
 
 const matches = (entry: DocEntry, query: string) =>
 	!query ||
-	[entry.subject, entry.notes ?? '', entry.authorName].some((text) => text.toLowerCase().includes(query));
+	[entry.subject, notesText(entry.notes ?? '', entry.notesFormat), entry.authorName].some((text) =>
+		text.toLowerCase().includes(query)
+	);
 
 function Reminders({
 	reminders,
@@ -317,7 +321,7 @@ function EntryDetail({ entry, api, onBack, onEdit, onDeleted }: DetailProps) {
 				<p className="dk-muted dk-small">{dates.join(', ')}</p>
 			</div>
 			{entry.notes ? (
-				<p className="dk-pre dk-notes">{entry.notes}</p>
+				<RichTextView className="dk-notes" html={notesHtml(entry.notes, entry.notesFormat)} />
 			) : (
 				<p className="dk-muted">{m.docs.noNotes}</p>
 			)}

@@ -112,6 +112,54 @@ describe('access', () => {
 	});
 });
 
+describe('notes', () => {
+	it('stores sanitized HTML and keeps legacy text entries as text', async () => {
+		const legacy = await t.call('POST', '/api/case/entries', maria, input({ notes: 'Alt <b>roh</b>' }));
+		expect(legacy.body).toMatchObject({ notes: 'Alt <b>roh</b>', notesFormat: 'text' });
+		const created = await t.call(
+			'POST',
+			'/api/case/entries',
+			maria,
+			input({
+				notes:
+					'<h3 onclick="x()">Ziele</h3><p>gut<script>alert(1)</script></p><table><tbody><tr><td colspan="2">a</td></tr></tbody></table>',
+				notesFormat: 'html'
+			})
+		);
+		expect(created.status).toBe(201);
+		expect(created.body).toMatchObject({
+			notes: '<h3>Ziele</h3><p>gut</p><table><tbody><tr><td colspan="2">a</td></tr></tbody></table>',
+			notesFormat: 'html'
+		});
+		const url = `/api/case/entries/${legacy.body.id}`;
+		const changed = await t.call(
+			'PUT',
+			url,
+			maria,
+			input({ notes: '<p>Alt <strong>neu</strong></p>', notesFormat: 'html' })
+		);
+		expect(changed.body).toMatchObject({ notes: '<p>Alt <strong>neu</strong></p>', notesFormat: 'html' });
+		await t.pool.query("UPDATE doc_entries SET notes = '<p>x<img src=x onerror=alert(1)></p>' WHERE id = ?", [
+			legacy.body.id
+		]);
+		const [stored] = (await t.call('GET', '/api/case/entries', maria)).body.entries.filter(
+			(entry: { id: string }) => entry.id === legacy.body.id
+		);
+		expect(stored.notes).toBe('<p>x</p>');
+		expect(
+			(
+				await t.call(
+					'POST',
+					'/api/case/entries',
+					maria,
+					input({ notes: `<p>${'x'.repeat(20_001)}</p>`, notesFormat: 'html' })
+				)
+			).status
+		).toBe(400);
+		expect(JSON.stringify(t.host.audits)).not.toContain('Ziele');
+	});
+});
+
 describe('settings', () => {
 	it('presets the access from the agency setting', async () => {
 		expect((await t.call('GET', '/api/case/entries', maria)).body).toMatchObject({

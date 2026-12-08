@@ -1,12 +1,17 @@
 /** Shapes of the add-on's own API (`/service/addons/dokumentation/api/...`), shared by server and web. */
 
+import type { NotesFormat } from './notes.ts';
+
+export type { NotesFormat } from './notes.ts';
+
 export const KINDS = ['chat', 'video', 'onsite', 'mail', 'phone', 'groupchat'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export const VISIBILITIES = ['private', 'agency'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
-export const LIMITS = { subject: 200, notes: 20_000, durationMinutes: 24 * 60 } as const;
+/** `notes` counts the text of the notes, `notesHtml` their markup. */
+export const LIMITS = { subject: 200, notes: 20_000, notesHtml: 200_000, durationMinutes: 24 * 60 } as const;
 
 /** What a counsellor enters for one counselling contact. */
 export interface EntryInput {
@@ -17,7 +22,9 @@ export interface EntryInput {
 	time: string | null;
 	durationMinutes: number | null;
 	kind: Kind;
+	/** Sanitized HTML, or plain text for entries written before the editor (`notesFormat: 'text'`). */
 	notes: string;
+	notesFormat: NotesFormat;
 	visibility: Visibility;
 }
 
@@ -82,6 +89,8 @@ export interface ToolText {
 	id: string;
 	title: string;
 	text: string;
+	/** Formatted content, sanitized; absent while the Beratungstools add-on only offers text. */
+	html?: string;
 }
 
 /**

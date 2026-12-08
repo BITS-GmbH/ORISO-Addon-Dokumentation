@@ -27,6 +27,29 @@ describe('Beratungstools client', () => {
 		]);
 	});
 
+	it('passes formatted content on sanitized, and only text from older versions', async () => {
+		const formatted = createToolsClient({
+			url: 'http://x',
+			fetchImpl: respond(200, {
+				id: 'balance',
+				title: 'Waage',
+				text: 'CONTRA | PRO',
+				html: '<table><tbody><tr><td onclick="x()">Rausch</td></tr></tbody></table><script>alert(1)</script>'
+			})
+		});
+		expect(await formatted.text(claims, 'balance', 'de')).toEqual({
+			id: 'balance',
+			title: 'Waage',
+			text: 'CONTRA | PRO',
+			html: '<table><tbody><tr><td>Rausch</td></tr></tbody></table>'
+		});
+		const older = createToolsClient({
+			url: 'http://x',
+			fetchImpl: respond(200, { id: 'goals', title: 'Ziele', text: 'Ziel' })
+		});
+		expect(await older.text(claims, 'goals', 'de')).not.toHaveProperty('html');
+	});
+
 	it('tells not shared from not reachable', async () => {
 		const refused = createToolsClient({ url: 'http://x', fetchImpl: respond(403, {}) });
 		await expect(refused.sources(claims, 'de')).rejects.toMatchObject({ status: 403 });

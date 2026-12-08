@@ -7,10 +7,10 @@ import {
 	RadioGroup,
 	Select,
 	Spinner,
-	Textarea,
 	TextField
 } from '@oriso/web-kit';
-import { useState } from 'react';
+import type { Editor } from '@tiptap/core';
+import { useRef, useState } from 'react';
 import {
 	KINDS,
 	LIMITS,
@@ -18,12 +18,15 @@ import {
 	type DocEntry,
 	type EntryInput,
 	type Kind,
+	type ToolText,
 	type Visibility
 } from '../../../shared/api.ts';
 import { localToday } from '../../../shared/days.ts';
+import { escapeHtml, htmlToText, notesHtml, textToHtml } from '../../../shared/notes.ts';
 import { docsApi, type DocsApi } from '../api.ts';
 import { useHost, useI18n } from '../host.ts';
 import { BackButton, TimeField, useLoad } from '../ui.tsx';
+import { RichTextEditor } from './RichText.tsx';
 
 interface Props {
 	api: DocsApi;
@@ -42,6 +45,7 @@ const blank = (visibility: Visibility): EntryInput => ({
 	durationMinutes: null,
 	kind: 'chat',
 	notes: '',
+	notesFormat: 'html',
 	visibility
 });
 
@@ -52,6 +56,7 @@ const inputOf = ({
 	durationMinutes,
 	kind,
 	notes,
+	notesFormat,
 	visibility
 }: DocEntry): EntryInput => ({
 	subject,
@@ -59,9 +64,16 @@ const inputOf = ({
 	time,
 	durationMinutes,
 	kind,
-	notes,
+	notes: notesHtml(notes, notesFormat),
+	notesFormat: 'html',
 	visibility
 });
+
+const tooLong = (html: string) => html.length > LIMITS.notesHtml || htmlToText(html).length > LIMITS.notes;
+
+/** A tool's content with its title as a heading; text only from older Beratungstools versions. */
+const toolHtml = ({ title, text, html }: ToolText) =>
+	`<h3>${escapeHtml(title)}</h3>${html ?? textToHtml(text)}`;
 
 /** A new documentation entry or a change to one of the counsellor's own entries. */
 export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: Props) {
@@ -73,15 +85,18 @@ export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: P
 	const [busy, setBusy] = useState(false);
 	const [tried, setTried] = useState(false);
 	const [toolsOpen, setToolsOpen] = useState(false);
+	const editorRef = useRef<Editor | null>(null);
+	const notesTouched = useRef(false);
 	const set = <K extends keyof EntryInput>(key: K, value: EntryInput[K]) =>
 		setInput((current) => ({ ...current, [key]: value }));
 
 	const subjectMissing = tried && !input.subject.trim();
 	const dateMissing = tried && !input.date;
+	const notesTooLong = tooLong(input.notes);
 
 	const save = async () => {
 		setTried(true);
-		if (!input.subject.trim() || !input.date) {
+		if (!input.subject.trim() || !input.date || notesTooLong) {
 			return;
 		}
 		setBusy(true);
@@ -96,14 +111,16 @@ export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: P
 		}
 	};
 
-	const insert = (title: string, text: string) =>
-		setInput((current) => ({
-			...current,
-			notes: [current.notes.trimEnd(), `${title}\n${text.trim()}`]
-				.filter(Boolean)
-				.join('\n\n')
-				.slice(0, LIMITS.notes)
-		}));
+	/** At the cursor, or at the end while the counsellor has not been in the notes yet. */
+	const insert = (tool: ToolText) => {
+		const editor = editorRef.current;
+		if (!editor) {
+			return;
+		}
+		const chain = editor.chain();
+		(notesTouched.current ? chain.focus() : chain.focus('end')).insertContent(toolHtml(tool)).run();
+		notesTouched.current = true;
+	};
 
 	return (
 		<form
@@ -151,12 +168,16 @@ export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: P
 					onChange={(value) => set('kind', value as Kind)}
 				/>
 			</div>
-			<Textarea
+			<RichTextEditor
 				label={m.form.notes}
-				value={input.notes}
-				onChange={(value) => set('notes', value)}
-				maxLength={LIMITS.notes}
-				minRows={6}
+				initial={input.notes}
+				onChange={(html) => set('notes', html)}
+				onFocus={() => {
+					notesTouched.current = true;
+				}}
+				editorRef={editorRef}
+				invalid={notesTooLong}
+				helperText={notesTooLong ? m.form.notesTooLong : undefined}
 			/>
 			{defaults.toolsImport && (
 				<div className="dk-stack dk-stack--tight">
@@ -194,13 +215,7 @@ export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: P
 	);
 }
 
-function ToolsPicker({
-	onInsert,
-	onClose
-}: {
-	onInsert: (title: string, text: string) => void;
-	onClose: () => void;
-}) {
+function ToolsPicker({ onInsert, onClose }: { onInsert: (tool: ToolText) => void; onClose: () => void }) {
 	const host = useHost();
 	const i18n = useI18n();
 	const { m, t } = i18n;
@@ -211,9 +226,9 @@ function ToolsPicker({
 	const pick = async (id: string) => {
 		setLoading(id);
 		try {
-			const { title, text } = await api.toolText(id);
-			onInsert(title, text);
-			host.notify({ type: 'success', text: t(m.tools.inserted, { title }) });
+			const tool = await api.toolText(id);
+			onInsert(tool);
+			host.notify({ type: 'success', text: t(m.tools.inserted, { title: tool.title }) });
 			onClose();
 		} catch {
 			host.notify({ type: 'error', text: m.tools.loadError });

@@ -24,6 +24,24 @@ counselling (`chat`, `video`, `onsite`, `mail`, `phone`, `groupchat`), notes and
   the author's name as written.
 - Creating and deleting entries goes to ORISO's audit log through the host API.
 
+## Notes
+
+The observations (`notes`) are written in a rich text editor (TipTap on ProseMirror, bundled into
+the UI; it needs no React of its own, so the host's React stays the only one): bold, italic,
+underline, two heading levels, bullet and numbered lists, tables, undo and redo.
+
+- `notes_format` says how `notes` is stored: `html` for entries saved with the editor, `text` for
+  older ones. Text entries show as paragraphs (a blank line starts one, line breaks stay) and
+  become HTML when they are next saved; nothing is migrated in place.
+- The server sanitizes the HTML on every write and again on every read (sanitize-html, strict
+  allowlist: `p`, `br`, `strong`, `em`, `u`, `h3`, `h4`, `ul`, `ol`, `li`, `table`, `thead`,
+  `tbody`, `tr`, `th`, `td`, and on cells only numeric `colspan` and `rowspan`), whatever the
+  client sends. The read-only view parses the HTML into an inert document and rebuilds only those
+  elements as React elements, so it never sets `innerHTML`.
+- Limits: 20,000 characters of text and 200,000 characters of HTML. Empty markup is stored empty.
+- Search in the list and the length limit use a plain-text projection (`shared/notes.ts`). The
+  statistics count entries only, and audit entries never carry notes.
+
 ## Reading from Beratungstools
 
 The product owner decided that this add-on reads from the Beratungstools add-on directly inside the
@@ -36,7 +54,11 @@ cluster, not through the AddonService (ADR-034 has no add-on to add-on route). H
   client's share itself, exactly as for its own counsellor view, so a tool appears only while the
   client shares it.
 - `GET /internal/case/tools?lang=` lists the readable tools, `GET /internal/case/tools/<id>/text?lang=`
-  returns the content of the tool's counsellor export as plain text. Neither marks entries as seen.
+  returns the content of the tool's counsellor export as plain text and, since Beratungstools
+  offers it, as formatted HTML (`html`, with tables where they fit). Neither marks entries as seen.
+- This add-on sanitizes that HTML with the notes' allowlist and the editor inserts it at the
+  cursor under the tool's title as heading; from an older Beratungstools without `html` it
+  inserts the text as paragraphs.
 - The NetworkPolicy of the add-on namespace allows exactly this one connection (from
   `addon-dokumentation` to `addon-beratungstools`).
 

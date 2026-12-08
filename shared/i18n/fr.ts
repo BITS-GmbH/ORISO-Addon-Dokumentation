@@ -92,7 +92,26 @@ export const fr: Catalogue = {
 		accessTeam: 'Collègues du service',
 		save: 'Enregistrer',
 		subjectMissing: 'Veuillez saisir un objet.',
-		dateMissing: 'Veuillez indiquer une date.'
+		dateMissing: 'Veuillez indiquer une date.',
+		notesTooLong: 'Les observations sont trop longues. Veuillez raccourcir le texte.'
+	},
+	editor: {
+		toolbar: 'Mise en forme',
+		bold: 'Gras',
+		italic: 'Italique',
+		underline: 'Souligné',
+		heading: 'Titre',
+		subheading: 'Sous-titre',
+		bulletList: 'Liste à puces',
+		orderedList: 'Liste numérotée',
+		insertTable: 'Insérer un tableau',
+		addRow: 'Ajouter une ligne',
+		addColumn: 'Ajouter une colonne',
+		deleteRow: 'Supprimer la ligne',
+		deleteColumn: 'Supprimer la colonne',
+		deleteTable: 'Supprimer le tableau',
+		undo: 'Annuler',
+		redo: 'Rétablir'
 	},
 	tools: {
 		insert: 'Insérer depuis les outils',

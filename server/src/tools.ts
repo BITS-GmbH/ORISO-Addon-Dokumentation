@@ -1,5 +1,6 @@
 import type { ToolSource, ToolText } from '../../shared/api.ts';
 import type { Claims } from './auth.ts';
+import { sanitizeNotes } from './notes.ts';
 
 export class ToolsError extends Error {
 	readonly status: number;
@@ -61,7 +62,13 @@ export const createToolsClient = ({
 				`/internal/case/tools/${encodeURIComponent(tool)}/text?${new URLSearchParams({ lang })}`,
 				claims
 			);
-			return { ...found, text: plainText(found.text) };
+			const html = typeof found.html === 'string' ? sanitizeNotes(found.html) : '';
+			return {
+				id: found.id,
+				title: found.title,
+				text: plainText(found.text),
+				...(html ? { html } : {})
+			};
 		}
 	};
 };

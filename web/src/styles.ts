@@ -136,6 +136,34 @@ export const CSS = `
 .dk-reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border-radius: 12px; background: var(--dk-primary-soft); border: 1px solid color-mix(in srgb, var(--dk-primary) 25%, transparent); }
 .dk-reminder__text { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 
+.dk-rte { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dk-rte__label { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--dk-muted); }
+.dk-rte:focus-within .dk-rte__label { color: var(--dk-primary); }
+.dk-rte__frame { border: 1px solid var(--dk-outline); border-radius: 4px; background: var(--dk-surface); min-width: 0; }
+.dk-rte:focus-within .dk-rte__frame { border-color: var(--dk-primary); box-shadow: inset 0 0 0 2px var(--dk-primary); }
+.dk-rte--invalid .dk-rte__frame { border-color: var(--dk-error); }
+.dk-rte--invalid .dk-rte__label, .dk-rte__helper { font-size: 12px; color: var(--dk-error); }
+.dk-rte__toolbar { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 4px 6px; border-bottom: 1px solid var(--dk-outline-soft); background: var(--dk-surface-low); border-radius: 4px 4px 0 0; }
+.dk-rte__group { display: flex; flex-wrap: wrap; gap: 2px; }
+.dk-rte__group + .dk-rte__group { padding-left: 8px; border-left: 1px solid var(--dk-outline-soft); }
+.dk-rte__button { font: inherit; font-size: 13px; font-weight: 600; min-width: 36px; height: 36px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--dk-text); cursor: pointer; }
+.dk-rte__button:hover { background: var(--dk-surface-high); }
+.dk-rte__button[aria-pressed='true'] { background: var(--dk-primary-soft); color: var(--dk-primary); }
+.dk-rte__button[aria-disabled='true'] { opacity: .4; cursor: default; background: transparent; }
+.dk-rte__button svg { width: 20px; height: 20px; fill: currentColor; }
+.dk-rte__glyph { font-size: 14px; font-weight: 800; }
+.dk .dk-rte__content { min-height: 160px; max-height: 60vh; overflow: auto; padding: 12px 14px; outline: none; font-size: 16px; overflow-wrap: anywhere; }
+.dk-richtext > * + * { margin-top: 8px; }
+.dk-richtext h3 { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.dk-richtext h4 { font-size: 15px; font-weight: 700; }
+.dk-richtext ul, .dk-richtext ol { padding-left: 24px; }
+.dk-richtext li > p { margin: 0; }
+.dk-richtext table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 14px; }
+.dk-richtext th, .dk-richtext td { border: 1px solid var(--dk-outline-soft); padding: 4px 8px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.dk-richtext th { background: var(--dk-surface-high); font-weight: 700; }
+.dk-richtext td > p, .dk-richtext th > p { margin: 0; }
+.dk-richtext .selectedCell { background: var(--dk-primary-soft); }
+.dk-notes.dk-richtext { overflow-x: auto; }
 `;
 
 const STYLE_ID = 'oriso-addon-dokumentation-styles';

@@ -80,9 +80,7 @@ describe('Dokumentation', () => {
 		fireEvent.click(screen.getByText('Aus Beratungstools einfügen'));
 		fireEvent.click(await screen.findByText('Ausgangssituation und Ziele'));
 		await waitFor(() =>
-			expect((screen.getByLabelText('Beobachtungen') as HTMLTextAreaElement).value).toBe(
-				'Ausgangssituation und Ziele\nMein Ziel\nWeniger trinken.'
-			)
+			expect(screen.getByRole('textbox', { name: 'Beobachtungen' }).textContent).toContain('Weniger trinken.')
 		);
 		fireEvent.click(screen.getByText('Speichern'));
 		await waitFor(() => expect(calls.some((call) => call.method === 'POST')).toBe(true));
@@ -90,7 +88,8 @@ describe('Dokumentation', () => {
 			subject: 'Zweitgespräch',
 			visibility: 'agency',
 			kind: 'chat',
-			notes: 'Ausgangssituation und Ziele\nMein Ziel\nWeniger trinken.'
+			notes: '<h3>Ausgangssituation und Ziele</h3><p>Mein Ziel<br>Weniger trinken.</p>',
+			notesFormat: 'html'
 		});
 	});
 

@@ -9,28 +9,40 @@ import {
 	type EntryInput
 } from '../../../shared/api.ts';
 import { isDay } from '../../../shared/days.ts';
+import { NOTES_FORMATS } from '../../../shared/notes.ts';
 import { langOf, localized, type Messages } from '../../../shared/i18n/index.ts';
 import { HttpError, type Core } from '../app.ts';
 import { isCounsellor } from '../auth.ts';
 import { APP_ID } from '../core/manifest.ts';
 import { remindersSince } from '../core/reminders.ts';
 import { allowsToolsImport, defaultVisibility } from '../core/settings.ts';
+import { storedNotes } from '../notes.ts';
 import { clientProfileOf } from '../profile.ts';
 import type { Author, ReminderOwner } from '../store.ts';
 import { ToolsError } from '../tools.ts';
 
-export const entryBody = z.object({
-	subject: z.string().trim().min(1).max(LIMITS.subject),
-	date: z.string().refine(isDay, 'invalid date'),
-	time: z
-		.string()
-		.regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-		.nullable(),
-	durationMinutes: z.number().int().min(1).max(LIMITS.durationMinutes).nullable(),
-	kind: z.enum(KINDS),
-	notes: z.string().max(LIMITS.notes),
-	visibility: z.enum(VISIBILITIES)
-}) satisfies z.ZodType<EntryInput>;
+export const entryBody = z
+	.object({
+		subject: z.string().trim().min(1).max(LIMITS.subject),
+		date: z.string().refine(isDay, 'invalid date'),
+		time: z
+			.string()
+			.regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+			.nullable(),
+		durationMinutes: z.number().int().min(1).max(LIMITS.durationMinutes).nullable(),
+		kind: z.enum(KINDS),
+		notes: z.string().max(LIMITS.notesHtml),
+		notesFormat: z.enum(NOTES_FORMATS).default('text'),
+		visibility: z.enum(VISIBILITIES)
+	})
+	.transform((input, context): EntryInput => {
+		const notes = storedNotes(input.notes, input.notesFormat);
+		if (notes === null) {
+			context.addIssue({ code: 'custom', message: 'notes too long', path: ['notes'] });
+			return z.NEVER;
+		}
+		return { ...input, notes };
+	}) satisfies z.ZodType<EntryInput>;
 
 const langQuery = z.object({ lang: z.string().max(20).optional() });
 

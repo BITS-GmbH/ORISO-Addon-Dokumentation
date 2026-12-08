@@ -92,7 +92,26 @@ export const en: Complete = {
 		accessTeam: 'Colleagues at the counselling service',
 		save: 'Save',
 		subjectMissing: 'Please enter a subject.',
-		dateMissing: 'Please enter a date.'
+		dateMissing: 'Please enter a date.',
+		notesTooLong: 'The observations are too long. Please shorten the text.'
+	},
+	editor: {
+		toolbar: 'Formatting',
+		bold: 'Bold',
+		italic: 'Italic',
+		underline: 'Underline',
+		heading: 'Heading',
+		subheading: 'Subheading',
+		bulletList: 'Bulleted list',
+		orderedList: 'Numbered list',
+		insertTable: 'Insert table',
+		addRow: 'Add row',
+		addColumn: 'Add column',
+		deleteRow: 'Delete row',
+		deleteColumn: 'Delete column',
+		deleteTable: 'Delete table',
+		undo: 'Undo',
+		redo: 'Redo'
 	},
 	tools: {
 		insert: 'Insert from counselling tools',

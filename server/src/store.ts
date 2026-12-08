@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'mariadb';
 import type { DocEntry, EntryInput, Interaction, Kind, Reminder, Visibility } from '../../shared/api.ts';
+import { sanitizeNotes } from './notes.ts';
 
 /** Who asks, in which case: the client and agency come from the token, checked by the AddonService. */
 export interface Reader {
@@ -52,13 +53,18 @@ const pendingParams = (owner: ReminderOwner, since: Date) => [
 ];
 
 const COLUMNS = `id, author_id, author_name, subject, DATE_FORMAT(occurred_on, '%Y-%m-%d') AS occurred_on,
-	TIME_FORMAT(occurred_at, '%H:%i') AS occurred_at, duration_minutes, kind, notes, visibility, created_at, updated_at`;
+	TIME_FORMAT(occurred_at, '%H:%i') AS occurred_at, duration_minutes, kind, notes, notes_format, visibility, created_at, updated_at`;
 
 /** Entries the reader may see: their own, and those of colleagues in the same agency marked for the team. */
 const READABLE = `tenant_id = ? AND asker_id = ? AND (author_id = ? OR (visibility = 'agency' AND agency_id = ?))`;
 
 const iso = (value: unknown): string =>
 	(value instanceof Date ? value : new Date(String(value))).toISOString();
+
+const notesOf = (row: Row): Pick<DocEntry, 'notes' | 'notesFormat'> =>
+	row.notes_format === 'html'
+		? { notes: sanitizeNotes(String(row.notes)), notesFormat: 'html' }
+		: { notes: String(row.notes), notesFormat: 'text' };
 
 const toEntry = (row: Row, counsellorId: string): DocEntry => ({
 	id: String(row.id),
@@ -70,7 +76,7 @@ const toEntry = (row: Row, counsellorId: string): DocEntry => ({
 	time: row.occurred_at ? String(row.occurred_at) : null,
 	durationMinutes: row.duration_minutes == null ? null : Number(row.duration_minutes),
 	kind: String(row.kind) as Kind,
-	notes: String(row.notes),
+	...notesOf(row),
 	visibility: String(row.visibility) as Visibility,
 	createdAt: iso(row.created_at),
 	updatedAt: iso(row.updated_at)
@@ -83,6 +89,7 @@ const values = (input: EntryInput) => [
 	input.durationMinutes,
 	input.kind,
 	input.notes,
+	input.notesFormat,
 	input.visibility
 ];
 
@@ -114,8 +121,8 @@ export class Store {
 		const id = randomUUID();
 		await this.pool.query(
 			`INSERT INTO doc_entries (id, tenant_id, agency_id, asker_id, session_id, author_id, author_name,
-				subject, occurred_on, occurred_at, duration_minutes, kind, notes, visibility, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				subject, occurred_on, occurred_at, duration_minutes, kind, notes, notes_format, visibility, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			[
 				id,
 				author.tenantId,
@@ -136,7 +143,7 @@ export class Store {
 	async update(reader: Reader, id: string, input: EntryInput, now: Date): Promise<DocEntry | null> {
 		const result = await this.pool.query(
 			`UPDATE doc_entries SET subject = ?, occurred_on = ?, occurred_at = ?, duration_minutes = ?, kind = ?,
-				notes = ?, visibility = ?, updated_at = ?
+				notes = ?, notes_format = ?, visibility = ?, updated_at = ?
 			 WHERE id = ? AND tenant_id = ? AND asker_id = ? AND author_id = ?`,
 			[...values(input), now, id, reader.tenantId, reader.askerId, reader.counsellorId]
 		);

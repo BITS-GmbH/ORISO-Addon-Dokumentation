@@ -96,7 +96,26 @@ export const de = {
 		accessTeam: 'Kolleg:innen der Beratungsstelle',
 		save: 'Speichern',
 		subjectMissing: 'Bitte geben Sie einen Betreff ein.',
-		dateMissing: 'Bitte geben Sie ein Datum an.'
+		dateMissing: 'Bitte geben Sie ein Datum an.',
+		notesTooLong: 'Die Beobachtungen sind zu lang. Bitte kürzen Sie den Text.'
+	},
+	editor: {
+		toolbar: 'Formatierung',
+		bold: 'Fett',
+		italic: 'Kursiv',
+		underline: 'Unterstrichen',
+		heading: 'Überschrift',
+		subheading: 'Zwischenüberschrift',
+		bulletList: 'Aufzählung',
+		orderedList: 'Nummerierte Liste',
+		insertTable: 'Tabelle einfügen',
+		addRow: 'Zeile einfügen',
+		addColumn: 'Spalte einfügen',
+		deleteRow: 'Zeile löschen',
+		deleteColumn: 'Spalte löschen',
+		deleteTable: 'Tabelle löschen',
+		undo: 'Rückgängig',
+		redo: 'Wiederholen'
 	},
 	tools: {
 		insert: 'Aus Beratungstools einfügen',

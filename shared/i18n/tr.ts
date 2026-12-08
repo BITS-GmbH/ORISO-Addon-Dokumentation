@@ -92,7 +92,26 @@ export const tr: Catalogue = {
 		accessTeam: 'Danışma merkezindeki meslektaşlar',
 		save: 'Kaydet',
 		subjectMissing: 'Lütfen bir konu girin.',
-		dateMissing: 'Lütfen bir tarih girin.'
+		dateMissing: 'Lütfen bir tarih girin.',
+		notesTooLong: 'Gözlemler çok uzun. Lütfen metni kısaltın.'
+	},
+	editor: {
+		toolbar: 'Biçimlendirme',
+		bold: 'Kalın',
+		italic: 'İtalik',
+		underline: 'Altı çizili',
+		heading: 'Başlık',
+		subheading: 'Alt başlık',
+		bulletList: 'Madde işaretli liste',
+		orderedList: 'Numaralı liste',
+		insertTable: 'Tablo ekle',
+		addRow: 'Satır ekle',
+		addColumn: 'Sütun ekle',
+		deleteRow: 'Satırı sil',
+		deleteColumn: 'Sütunu sil',
+		deleteTable: 'Tabloyu sil',
+		undo: 'Geri al',
+		redo: 'Yinele'
 	},
 	tools: {
 		insert: 'Danışmanlık araçlarından ekle',

@@ -1,6 +1,6 @@
 # Dokumentation
 
-Beratende dokumentieren im Fall jeden Beratungskontakt: Betreff, Datum, Uhrzeit, Dauer, Beratungsart (Chat, Video, vor Ort, Mailberatung, Telefon, Gruppenchat) und ein Textfeld für Beobachtungen. Die Einträge stehen übersichtlich im Fall, neueste zuerst.
+Beratende dokumentieren im Fall jeden Beratungskontakt: Betreff, Datum, Uhrzeit, Dauer, Beratungsart (Chat, Video, vor Ort, Mailberatung, Telefon, Gruppenchat) und ihre Beobachtungen. Die Beobachtungen lassen sich formatieren: fett, kursiv, unterstrichen, Überschriften, Aufzählungen, nummerierte Listen und Tabellen. Die Einträge stehen übersichtlich im Fall, neueste zuerst.
 
 ## Zugriff
 
@@ -12,7 +12,7 @@ Oben in der Dokumentation stehen die Stammdaten der ratsuchenden Person, so wie 
 
 ## Inhalte aus den Beratungstools
 
-Ist auch das Add-on „Beratungstools“ installiert, können Beratende Inhalte, die die ratsuchende Person dort mit der Beratung teilt, in die Beobachtungen übernehmen. Es erscheinen nur Tools, die gerade geteilt sind; die Entscheidung der ratsuchenden Person gilt auch hier. Abschalten lässt sich das mit der Einstellung „Inhalte aus den Beratungstools einfügen“.
+Ist auch das Add-on „Beratungstools“ installiert, können Beratende Inhalte, die die ratsuchende Person dort mit der Beratung teilt, an der Stelle des Cursors in die Beobachtungen übernehmen. Die Inhalte kommen formatiert an, mit Tabellen etwa für das Konsumtagebuch, die Motivationswaage, das Ampelmodell, Aktiv sein, die Risikosituationen und die Ziele; ältere Versionen der Beratungstools liefern nur Text. Es erscheinen nur Tools, die gerade geteilt sind; die Entscheidung der ratsuchenden Person gilt auch hier. Abschalten lässt sich das mit der Einstellung „Inhalte aus den Beratungstools einfügen“.
 
 ## Erinnerung an noch nicht dokumentierte Kontakte
 
