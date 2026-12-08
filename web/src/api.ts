@@ -68,7 +68,9 @@ export const overviewApi = (api: Call) => ({
 		).toString();
 		return request<Overview>(api, `/overview${params ? `?${params}` : ''}`);
 	},
-	entry: (id: string) => request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`)
+	entry: (id: string) => request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`),
+	update: (id: string, input: EntryInput) =>
+		request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`, 'PUT', input)
 });
 
 export type OverviewApi = ReturnType<typeof overviewApi>;

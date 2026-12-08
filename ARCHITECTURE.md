@@ -69,6 +69,19 @@ open, and is checked on the server for every request:
   notes are searched). It also matches the stored client name. Kind and period filter in SQL; the
   answer has at most 1000 entries (newest first) and says when there are more. The list carries no
   notes; the detail route returns one entry with notes after the same check.
+- `PUT /api/overview/entries/<id>` changes an own entry from the overview. It runs the same
+  check as the detail route (the entry must be readable in a case the counsellor can open per the
+  host context and `doc_cases`, else 404), then requires the counsellor to be the author (else
+  403), and validates and sanitizes the body with the case route's `entryBody`. Client, agency and
+  session are those stored on the entry; ids in the body are ignored. Changes are not audited,
+  neither here nor in the case.
+- Delete stays in the case: the case writes `documentation.deleted` to the audit log with subject
+  `asker`, which the AddonService resolves from the token's client; a navigation token has none,
+  so the overview could only audit without the client. The UI says so ("Löschen können Sie den Eintrag im Fall."). The tools
+  import needs a case token too and is off in the overview's form.
+- The web app asks for the last 30 days by default (`from`), sorts newest first again on the
+  client (date, time with timeless entries last on their day, creation time), and groups clients
+  by their newest entry. Pending reminders come regardless of the period and stay on top.
 - Pending reminders are those of all the counsellor's sessions (the same rule as in the case),
   limited to the sessions in the host context, each with the session to open.
 

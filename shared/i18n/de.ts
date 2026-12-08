@@ -207,11 +207,13 @@ export const de = {
 		documentInCase: 'Im Fall dokumentieren',
 		back: 'Zur Übersicht',
 		openInCase: 'Im Fall öffnen',
-		editInCase: 'Im Fall bearbeiten',
-		readOnly: {
-			formal: 'Hier nur zum Lesen. Ändern und löschen können Sie den Eintrag im Fall.',
-			informal: 'Hier nur zum Lesen. Ändern und löschen kannst du den Eintrag im Fall.'
+		deleteInCase: {
+			formal: 'Löschen können Sie den Eintrag im Fall.',
+			informal: 'Löschen kannst du den Eintrag im Fall.'
 		},
+		olderHidden:
+			'Im gewählten Zeitraum gibt es keine Einträge. Ältere Einträge sind durch den Filter ausgeblendet.',
+		showAllPeriods: 'Alle anzeigen',
 		notFound: 'Diesen Eintrag gibt es nicht mehr, oder er ist nicht mehr sichtbar.'
 	},
 	audit: {

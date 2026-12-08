@@ -106,7 +106,7 @@ export function DocsApp() {
 		const entry = view.id ? entries.find((candidate) => candidate.id === view.id) : undefined;
 		return (
 			<EntryForm
-				api={api}
+				save={(input) => (entry ? api.update(entry.id, input) : api.create(input))}
 				entry={entry}
 				defaults={docs.data}
 				preset={view.reminder ? presetOf(view.reminder) : undefined}

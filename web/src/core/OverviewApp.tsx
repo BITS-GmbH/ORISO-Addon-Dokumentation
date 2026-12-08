@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
 	KINDS,
 	type Kind,
-	type Overview,
 	type OverviewClient,
 	type OverviewEntry,
 	type OverviewReminder
@@ -14,6 +13,7 @@ import { ApiError, overviewApi, type OverviewApi, type OverviewFilter } from '..
 import { caseDocsPath, useHost, useI18n } from '../host.ts';
 import { BackButton, Icon, useLoad } from '../ui.tsx';
 import { Facts } from './DocsApp.tsx';
+import { EntryForm } from './EntryForm.tsx';
 import { RichTextView } from './RichText.tsx';
 
 const PAGE = 20;
@@ -36,11 +36,18 @@ interface Group {
 	entries: OverviewEntry[];
 }
 
-/** Clients in the order of their latest entry; `entries` comes newest first. */
-const groupsOf = (overview: Overview): Group[] => {
-	const clients = new Map(overview.clients.map((client) => [client.id, client]));
+/** By date and time (entries without a time last on their day), then by when they were written. */
+export const newestFirst = (a: OverviewEntry, b: OverviewEntry): number =>
+	b.date.localeCompare(a.date) ||
+	(a.time === null ? 1 : 0) - (b.time === null ? 1 : 0) ||
+	(b.time ?? '').localeCompare(a.time ?? '') ||
+	b.createdAt.localeCompare(a.createdAt);
+
+/** Clients in the order of their newest entry, each with its entries newest first. */
+const groupsOf = (entries: OverviewEntry[], clientList: OverviewClient[]): Group[] => {
+	const clients = new Map(clientList.map((client) => [client.id, client]));
 	const groups = new Map<string, Group>();
-	for (const entry of overview.entries) {
+	for (const entry of entries) {
 		const group = groups.get(entry.clientId) ?? {
 			client: clients.get(entry.clientId) ?? { id: entry.clientId, label: null },
 			entries: []
@@ -78,17 +85,19 @@ export function OverviewApp() {
 	const host = useHost();
 	const api = useMemo(() => overviewApi(host.api), [host.api]);
 	const [openId, setOpenId] = useState<string | null>(null);
+	const [changes, setChanges] = useState(0);
 	const listTop = useRef<HTMLDivElement>(null);
 
 	return (
 		<>
 			<div hidden={openId !== null} ref={listTop}>
-				<OverviewList api={api} onOpen={setOpenId} />
+				<OverviewList api={api} changes={changes} onOpen={setOpenId} />
 			</div>
 			{openId !== null && (
 				<EntryView
 					api={api}
 					id={openId}
+					onChanged={() => setChanges((count) => count + 1)}
 					onBack={() => {
 						setOpenId(null);
 						requestAnimationFrame(() => listTop.current?.scrollIntoView?.({ block: 'start' }));
@@ -99,11 +108,20 @@ export function OverviewApp() {
 	);
 }
 
-function OverviewList({ api, onOpen }: { api: OverviewApi; onOpen: (id: string) => void }) {
+function OverviewList({
+	api,
+	changes,
+	onOpen
+}: {
+	api: OverviewApi;
+	/** Counts the entries changed elsewhere; the list reloads when it grows. */
+	changes: number;
+	onOpen: (id: string) => void;
+}) {
 	const { m, t } = useI18n();
 	const [query, setQuery] = useState('');
 	const [kind, setKind] = useState<Kind | ''>('');
-	const [period, setPeriod] = useState<Period>('all');
+	const [period, setPeriod] = useState<Period>('last30');
 	const [custom, setCustom] = useState({ from: '', to: '' });
 	const [grouping, setGrouping] = useState<Grouping>('client');
 	const [shown, setShown] = useState(PAGE);
@@ -118,15 +136,23 @@ function OverviewList({ api, onOpen }: { api: OverviewApi; onOpen: (id: string) 
 
 	const overview = useLoad(() => api.load(filter), [api]);
 	const { reload } = overview;
-	const loadedKey = useRef(filterKey);
+	const loadedKey = useRef(`${filterKey}:${changes}`);
 	useEffect(() => {
-		if (loadedKey.current !== filterKey) {
-			loadedKey.current = filterKey;
+		const key = `${filterKey}:${changes}`;
+		if (loadedKey.current !== key) {
+			loadedKey.current = key;
 			void reload();
 		}
-	}, [filterKey, reload]);
+	}, [filterKey, changes, reload]);
 
-	const groups = useMemo(() => (overview.data ? groupsOf(overview.data) : []), [overview.data]);
+	const entries = useMemo(
+		() => (overview.data ? [...overview.data.entries].sort(newestFirst) : []),
+		[overview.data]
+	);
+	const groups = useMemo(
+		() => (overview.data ? groupsOf(entries, overview.data.clients) : []),
+		[entries, overview.data]
+	);
 
 	const changed =
 		<T,>(set: (value: T) => void) =>
@@ -155,7 +181,7 @@ function OverviewList({ api, onOpen }: { api: OverviewApi; onOpen: (id: string) 
 	}
 	const data = overview.data;
 	const nothingAtAll = data.entries.length === 0 && !filtered;
-	const total = grouping === 'client' ? groups.length : data.entries.length;
+	const total = grouping === 'client' ? groups.length : entries.length;
 	const limit = Math.min(shown, total);
 
 	return (
@@ -234,8 +260,17 @@ function OverviewList({ api, onOpen }: { api: OverviewApi; onOpen: (id: string) 
 					{data.truncated && (
 						<Notice type="info" title={t(m.overview.truncated, { count: data.entries.length })} />
 					)}
-					{data.entries.length === 0 ? (
-						<p className="dk-muted">{m.docs.noMatches}</p>
+					{entries.length === 0 ? (
+						period === 'all' ? (
+							<p className="dk-muted">{m.docs.noMatches}</p>
+						) : (
+							<div className="dk-row">
+								<p className="dk-muted">{m.overview.olderHidden}</p>
+								<Button variant="secondary" onClick={() => changed(setPeriod)('all')}>
+									{m.overview.showAllPeriods}
+								</Button>
+							</div>
+						)
 					) : grouping === 'client' ? (
 						<ul className="dk-groups">
 							{groups.slice(0, limit).map((group) => (
@@ -244,7 +279,7 @@ function OverviewList({ api, onOpen }: { api: OverviewApi; onOpen: (id: string) 
 						</ul>
 					) : (
 						<ul className="dk-entries">
-							{data.entries.slice(0, limit).map((entry) => (
+							{entries.slice(0, limit).map((entry) => (
 								<li key={entry.id}>
 									<EntryRow
 										entry={entry}
@@ -387,19 +422,30 @@ function EntryRow({
 	);
 }
 
-function EntryView({ api, id, onBack }: { api: OverviewApi; id: string; onBack: () => void }) {
+function EntryView({
+	api,
+	id,
+	onBack,
+	onChanged
+}: {
+	api: OverviewApi;
+	id: string;
+	onBack: () => void;
+	onChanged: () => void;
+}) {
 	const host = useHost();
 	const i18n = useI18n();
 	const { m, t, lang } = i18n;
 	const nameOf = useClientName();
 	const detail = useLoad(() => api.entry(id), [api, id]);
+	const [editing, setEditing] = useState(false);
 	const heading = useRef<HTMLDivElement>(null);
 	useEffect(() => {
-		if (detail.data) {
+		if (detail.data && !editing) {
 			heading.current?.scrollIntoView?.({ block: 'nearest' });
 			heading.current?.focus({ preventScroll: true });
 		}
-	}, [detail.data]);
+	}, [detail.data, editing]);
 
 	const back = <BackButton onClick={onBack}>{m.overview.back}</BackButton>;
 	if (detail.error && !detail.data) {
@@ -425,17 +471,32 @@ function EntryView({ api, id, onBack }: { api: OverviewApi; id: string; onBack: 
 		);
 	}
 	const { entry, client } = detail.data;
+	if (editing && entry.mine) {
+		return (
+			<EntryForm
+				entry={entry}
+				defaults={{ defaultVisibility: entry.visibility, toolsImport: false }}
+				save={async (input) => (await api.update(entry.id, input)).entry}
+				onCancel={() => setEditing(false)}
+				onSaved={() => {
+					onChanged();
+					void detail.reload().finally(() => setEditing(false));
+				}}
+			/>
+		);
+	}
 	const dates = [
 		t(m.docs.createdOn, { date: i18n.date(entry.createdAt, { withTime: true }) }),
 		entry.updatedAt !== entry.createdAt
 			? t(m.docs.changedOn, { date: i18n.date(entry.updatedAt, { withTime: true }) })
 			: null
 	].filter(Boolean);
+	const openInCase = () => host.navigate(caseDocsPath(entry.sessionId));
 
 	return (
 		<div className="dk-stack">
 			{back}
-			<div className="dk-stack dk-stack--tight" ref={heading} tabIndex={-1}>
+			<div className="dk-stack dk-stack--tight dk-focustarget" ref={heading} tabIndex={-1}>
 				<p className="dk-overline">
 					{nameOf(client)}, {[formatDay(entry.date, lang), entry.time].filter(Boolean).join(', ')}
 				</p>
@@ -448,10 +509,11 @@ function EntryView({ api, id, onBack }: { api: OverviewApi; id: string; onBack: 
 			) : (
 				<p className="dk-muted">{m.docs.noNotes}</p>
 			)}
-			<p className="dk-muted dk-small">{entry.mine ? m.overview.readOnly : m.docs.readOnly}</p>
-			<div>
-				<Button onClick={() => host.navigate(caseDocsPath(entry.sessionId))}>
-					{entry.mine ? m.overview.editInCase : m.overview.openInCase}
+			<p className="dk-muted dk-small">{entry.mine ? m.overview.deleteInCase : m.docs.readOnly}</p>
+			<div className="dk-row">
+				{entry.mine && <Button onClick={() => setEditing(true)}>{m.docs.edit}</Button>}
+				<Button variant="secondary" onClick={openInCase}>
+					{m.overview.openInCase}
 				</Button>
 			</div>
 		</div>

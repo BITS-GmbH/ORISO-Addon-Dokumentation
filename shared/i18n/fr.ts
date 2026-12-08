@@ -188,8 +188,10 @@ export const fr: Catalogue = {
 		documentInCase: 'Documenter dans le dossier',
 		back: "Retour à la vue d'ensemble",
 		openInCase: 'Ouvrir dans le dossier',
-		editInCase: 'Modifier dans le dossier',
-		readOnly: "Ici en lecture seule. Vous pouvez modifier ou supprimer l'entrée dans le dossier.",
+		deleteInCase: "Vous pouvez supprimer l'entrée dans le dossier.",
+		olderHidden:
+			'Aucune entrée sur la période choisie. Les entrées plus anciennes sont masquées par le filtre.',
+		showAllPeriods: 'Tout afficher',
 		notFound: "Cette entrée n'existe plus ou ne vous est plus visible."
 	},
 	audit: {

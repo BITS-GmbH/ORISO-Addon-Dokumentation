@@ -12,7 +12,9 @@ In der Navigation der Beratenden führt „Dokumentation“ zu „Meine Dokument
 
 - Standardmäßig nach Ratsuchenden gruppiert, die Gruppe mit dem neuesten Eintrag zuerst; jede Gruppe zeigt Name, Zahl der Einträge, das letzte Datum und „Dokumentation im Fall öffnen“. Umschaltbar auf eine chronologische Liste.
 - Suche in Betreff und Beobachtungen (auch im Namen der ratsuchenden Person), Filter nach Beratungsart und Zeitraum, „Mehr anzeigen“ wie im Fall.
-- Ein Klick zeigt den Eintrag zum Lesen; ändern und löschen geht weiter nur im Fall („Im Fall bearbeiten“).
+- Standardmäßig zeigt die Übersicht die letzten 30 Tage; „Gesamter Zeitraum“ oder ein eigener Zeitraum lassen sich wählen, bis die Seite verlassen wird. Gibt es im gewählten Zeitraum nichts, weist sie darauf hin, dass ältere Einträge ausgeblendet sind, mit „Alle anzeigen“.
+- Neueste zuerst: Die Gruppe mit dem neuesten Eintrag steht oben, in jeder Gruppe und in der chronologischen Liste stehen die Einträge nach Datum und Uhrzeit, bei gleicher Zeit der zuletzt angelegte zuerst.
+- Ein Klick zeigt den Eintrag. Eigene Einträge lassen sich dort mit „Bearbeiten“ im selben Formular wie im Fall ändern, solange die beratende Person den Fall in ORISO noch öffnen darf; danach steht wieder die geänderte Ansicht da. Einträge von Kolleg:innen sind nur zum Lesen. Löschen geht nur im Fall („Im Fall öffnen“), weil das Add-on das Löschen im Audit-Log von ORISO der ratsuchenden Person zuordnet und das nur im Fall kann. Inhalte aus den Beratungstools lassen sich nur im Fall einfügen.
 - Oben stehen die offenen Erinnerungen („Hat der Termin … stattgefunden?“) aus allen Fällen, jeweils mit „Im Fall dokumentieren“.
 
 Der Name der ratsuchenden Person ist der Anzeigename, wie ORISO ihn Beratenden zeigt, sonst der Benutzername. Außerhalb eines Falls gibt ORISO Add-ons keine Namen heraus; deshalb merkt sich das Add-on den Namen, wenn die Dokumentation eines Falls geöffnet oder ein Eintrag gespeichert wird. Bis dahin steht dort „Ratsuchende Person“. Fälle, deren Dokumentation seit der Einführung der Übersicht noch nie geöffnet wurde und zu denen es noch keinen Eintrag gibt, erscheinen erst danach.

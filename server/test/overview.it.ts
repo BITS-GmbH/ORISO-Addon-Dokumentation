@@ -116,6 +116,61 @@ describe('overview access', () => {
 	});
 });
 
+describe('overview edit', () => {
+	const edit = (sub: string, id: string, body: unknown) =>
+		t.call('PUT', `/api/overview/entries/${id}`, tokens.navigation(sub), body);
+
+	it('changes an own entry with the validation and sanitizing of the case, without an audit', async () => {
+		const id = await write(inCase('lena'));
+		counsels('lena', [[4711, 10]], [10]);
+		t.host.audits = [];
+		const response = await edit(
+			'lena',
+			id,
+			input({
+				subject: 'Geändert',
+				kind: 'phone',
+				visibility: 'agency',
+				notes: '<p onclick="x()">Neu <script>alert(1)</script><strong>fett</strong></p>',
+				askerId: 'asker-2',
+				sessionId: 4800
+			})
+		);
+		expect(response.status).toBe(200);
+		expect(response.body).toMatchObject({
+			entry: {
+				id,
+				subject: 'Geändert',
+				kind: 'phone',
+				visibility: 'agency',
+				notes: '<p>Neu <strong>fett</strong></p>',
+				sessionId: 4711,
+				clientId: 'asker-1'
+			},
+			client: { id: 'asker-1' }
+		});
+		const [row] = await t.pool.query('SELECT asker_id, agency_id, session_id FROM doc_entries WHERE id = ?', [
+			id
+		]);
+		expect(row).toMatchObject({ asker_id: 'asker-1', agency_id: 10, session_id: 4711 });
+		expect(t.host.audits).toEqual([]);
+		expect((await edit('lena', id, input({ subject: ' ' }))).status).toBe(400);
+	});
+
+	it('refuses a team entry of someone else with 403 and an entry outside the counsellor’s cases with 404', async () => {
+		const team = await write(inCase('mia'), { visibility: 'agency', subject: 'team von mia' });
+		const foreign = await write(inCase('nils', { askerId: 'asker-2', sessionId: 4800 }));
+		counsels('nils', [[4711, 10]], [10]);
+		expect((await edit('nils', team, input())).status).toBe(403);
+		expect((await edit('nils', foreign, input())).status).toBe(404);
+		counsels('mia', [[4712, 10]], [10]);
+		expect((await edit('mia', team, input())).status).toBe(404);
+		expect((await t.call('PUT', `/api/overview/entries/${team}`, tokens.asker(), input())).status).toBe(403);
+		const [row] = await t.pool.query('SELECT subject FROM doc_entries WHERE id = ?', [team]);
+		expect(row.subject).toBe('team von mia');
+	});
+});
+
 describe('overview filters', () => {
 	beforeEach(async () => {
 		const gerd = inCase('gerd');

@@ -1,12 +1,22 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { KINDS, type Overview, type OverviewDetail } from '../../../shared/api.ts';
+import { KINDS, type DocEntry, type Overview, type OverviewDetail } from '../../../shared/api.ts';
 import { isDay } from '../../../shared/days.ts';
 import { HttpError, type Core } from '../app.ts';
 import { isCounsellor, type Claims } from '../auth.ts';
-import { accessOf, askersLabelled, caseOf, clientOf, ownSessionsOf, type Access } from '../core/overview.ts';
+import {
+	accessOf,
+	askersLabelled,
+	caseOf,
+	clientOf,
+	ownSessionsOf,
+	type Access,
+	type OpenCase
+} from '../core/overview.ts';
+import type { Placement } from '../store.ts';
 import { remindersSince } from '../core/reminders.ts';
 import type { HostContext } from '../host.ts';
+import { entryBody } from './case.ts';
 
 /** The overview returns at most this many entries; beyond it the counsellor narrows the filters. */
 export const OVERVIEW_LIMIT = 1000;
@@ -109,18 +119,61 @@ export const registerOverviewRoutes = (app: FastifyInstance, core: Core): void =
 		};
 	});
 
-	app.get('/api/overview/entries/:id', async (request): Promise<OverviewDetail> => {
-		const id = z.uuid().parse((request.params as { id: string }).id);
-		const access = await accessFor(request);
+	const idOf = (request: FastifyRequest) => z.uuid().parse((request.params as { id: string }).id);
+
+	/** The entry with the case it opens in, when the counsellor may read it there; 404 otherwise. */
+	const readable = async (access: Access, id: string) => {
 		const found = await store.overviewEntry(access.scope, id);
 		const open = found && caseOf(access, found);
 		if (!found || !open) {
 			throw new HttpError(404, 'no such entry');
 		}
+		return { found, open };
+	};
+
+	const detailOf = (access: Access, found: DocEntry & Placement, open: OpenCase): OverviewDetail => {
 		const { askerId, agencyId: _agencyId, sessionId: _sessionId, ...entry } = found;
 		return {
 			entry: { ...entry, clientId: askerId, sessionId: open.sessionId },
 			client: clientOf(access, askerId)
 		};
+	};
+
+	app.get('/api/overview/entries/:id', async (request): Promise<OverviewDetail> => {
+		const id = idOf(request);
+		const access = await accessFor(request);
+		const { found, open } = await readable(access, id);
+		return detailOf(access, found, open);
+	});
+
+	/**
+	 * Changes an own entry from the overview, by the rule of the case: only the author, and only
+	 * while the counsellor can still open a case of the entry's client. Client and agency are the
+	 * stored ones of the entry; nothing in the request names them. Not audited, like a change in the case.
+	 */
+	app.put('/api/overview/entries/:id', async (request): Promise<OverviewDetail> => {
+		const id = idOf(request);
+		const access = await accessFor(request);
+		const { found } = await readable(access, id);
+		if (found.authorId !== access.scope.counsellorId) {
+			throw new HttpError(403, 'only the author changes an entry');
+		}
+		const input = entryBody.parse(request.body);
+		const updated = await store.update(
+			{
+				tenantId: access.scope.tenantId,
+				agencyId: found.agencyId,
+				askerId: found.askerId,
+				counsellorId: access.scope.counsellorId
+			},
+			id,
+			input,
+			core.now()
+		);
+		if (!updated) {
+			throw new HttpError(404, 'no such entry');
+		}
+		const after = await readable(access, id);
+		return detailOf(access, after.found, after.open);
 	});
 };

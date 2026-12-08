@@ -187,8 +187,9 @@ export const en: Complete = {
 		documentInCase: 'Document in the case',
 		back: 'Back to the overview',
 		openInCase: 'Open in the case',
-		editInCase: 'Edit in the case',
-		readOnly: 'Read only here. You can change or delete the entry in the case.',
+		deleteInCase: 'You can delete the entry in the case.',
+		olderHidden: 'There are no entries in the selected period. Older entries are hidden by the filter.',
+		showAllPeriods: 'Show all',
 		notFound: 'This entry no longer exists or is no longer visible to you.'
 	},
 	audit: {

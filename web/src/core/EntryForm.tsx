@@ -23,13 +23,14 @@ import {
 } from '../../../shared/api.ts';
 import { localToday } from '../../../shared/days.ts';
 import { escapeHtml, htmlToText, notesHtml, textToHtml } from '../../../shared/notes.ts';
-import { docsApi, type DocsApi } from '../api.ts';
+import { docsApi } from '../api.ts';
 import { useHost, useI18n } from '../host.ts';
 import { BackButton, TimeField, useLoad } from '../ui.tsx';
 import { RichTextEditor } from './RichText.tsx';
 
 interface Props {
-	api: DocsApi;
+	/** Creates the entry, or changes `entry` when there is one. */
+	save: (input: EntryInput) => Promise<DocEntry>;
 	entry?: DocEntry;
 	defaults: Pick<CaseDocs, 'defaultVisibility' | 'toolsImport'>;
 	/** Values a new entry starts with, e.g. those of an interaction to document. */
@@ -76,7 +77,7 @@ const toolHtml = ({ title, text, html }: ToolText) =>
 	`<h3>${escapeHtml(title)}</h3>${html ?? textToHtml(text)}`;
 
 /** A new documentation entry or a change to one of the counsellor's own entries. */
-export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: Props) {
+export function EntryForm({ save: persist, entry, defaults, preset, onCancel, onSaved }: Props) {
 	const host = useHost();
 	const { m } = useI18n();
 	const [input, setInput] = useState<EntryInput>(
@@ -102,7 +103,7 @@ export function EntryForm({ api, entry, defaults, preset, onCancel, onSaved }: P
 		setBusy(true);
 		try {
 			const payload = { ...input, subject: input.subject.trim(), time: input.time || null };
-			const saved = entry ? await api.update(entry.id, payload) : await api.create(payload);
+			const saved = await persist(payload);
 			host.notify({ type: 'success', text: m.docs.saved });
 			onSaved(saved);
 		} catch {

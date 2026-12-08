@@ -62,6 +62,7 @@ export const CSS = `
 .dk-confirm { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--dk-surface-low); border: 1px solid var(--dk-outline-soft); font-size: 14px; }
 .dk-confirm p { margin: 0; }
 .dk-confirm:focus { outline: none; }
+.dk .dk-focustarget:focus, .dk .dk-focustarget:focus-visible { outline: none; }
 .dk-confirm__actions { display: flex; gap: 8px; flex-wrap: nowrap; }
 .dk-masterdata { border: 1px solid var(--dk-outline-soft); border-radius: 12px; background: var(--dk-surface-low); }
 .dk-masterdata > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 700; cursor: pointer; }

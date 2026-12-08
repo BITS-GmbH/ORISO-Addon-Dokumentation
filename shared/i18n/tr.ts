@@ -187,8 +187,9 @@ export const tr: Catalogue = {
 		documentInCase: 'Vakada dokümante et',
 		back: 'Genel bakışa dön',
 		openInCase: 'Vakada aç',
-		editInCase: 'Vakada düzenle',
-		readOnly: 'Burada yalnızca okunabilir. Kaydı vakada değiştirebilir veya silebilirsiniz.',
+		deleteInCase: 'Kaydı vakada silebilirsiniz.',
+		olderHidden: 'Seçilen dönemde kayıt yok. Daha eski kayıtlar filtre tarafından gizleniyor.',
+		showAllPeriods: 'Tümünü göster',
 		notFound: 'Bu kayıt artık yok veya artık sizin için görünür değil.'
 	},
 	audit: {

@@ -171,8 +171,9 @@ export const ti: Catalogue = {
 		documentInCase: 'ኣብ ጉዳይ ሰንድ',
 		back: 'ናብ ሓፈሻዊ ትሕዝቶ',
 		openInCase: 'ኣብ ጉዳይ ክፈት',
-		editInCase: 'ኣብ ጉዳይ ኣመሓይሽ',
-		readOnly: 'ኣብዚ ንምንባብ ጥራይ። ነቲ መእተዊ ኣብ ጉዳይ ክትቕይሮ ወይ ክትድምስሶ ትኽእል።',
+		deleteInCase: 'ነቲ መእተዊ ኣብ ጉዳይ ክትድምስሶ ትኽእል።',
+		olderHidden: 'ኣብቲ ዝተመርጸ እዋን መእተዊ የለን። ዝቐደሙ መእተዊታት ብመጻረዪ ተሓቢኦም ኣለዉ።',
+		showAllPeriods: 'ኩሉ ኣርኢ',
 		notFound: 'እዚ መእተዊ የለን ወይ ድማ ንዓኻ ኣይርአን።'
 	},
 	audit: {

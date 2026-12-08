@@ -120,6 +120,7 @@ describe('Meine Dokumentation', () => {
 			'Vorgespräch'
 		]);
 
+		fireEvent.change(screen.getByLabelText('Zeitraum'), { target: { value: 'all' } });
 		fireEvent.change(screen.getByLabelText('Beratungsart'), { target: { value: 'chat' } });
 		expect(await screen.findByText('Keine Einträge gefunden.')).toBeTruthy();
 		expect(calls.at(-1)?.path).toBe('/overview');
@@ -141,7 +142,12 @@ describe('Meine Dokumentation', () => {
 		fireEvent.change(await screen.findByLabelText('Betreff und Beobachtungen durchsuchen'), {
 			target: { value: 'Fuchs' }
 		});
-		await waitFor(() => expect(host.api).toHaveBeenLastCalledWith('/overview?q=Fuchs', expect.anything()));
+		await waitFor(() =>
+			expect(host.api).toHaveBeenLastCalledWith(
+				expect.stringMatching(/^\/overview\?q=Fuchs&from=\d{4}-\d{2}-\d{2}$/),
+				expect.anything()
+			)
+		);
 		expect(calls.filter((call) => call.path === '/overview')).toHaveLength(2);
 	});
 
@@ -151,6 +157,12 @@ describe('Meine Dokumentation', () => {
 			counsellor
 		);
 		const { unmount } = renderWith(empty.host, <OverviewApp />);
+		expect(
+			await screen.findByText(
+				'Im gewählten Zeitraum gibt es keine Einträge. Ältere Einträge sind durch den Filter ausgeblendet.'
+			)
+		).toBeTruthy();
+		fireEvent.click(screen.getByText('Alle anzeigen'));
 		expect(await screen.findByText(/Noch keine Dokumentationseinträge\. Sobald Sie/)).toBeTruthy();
 		unmount();
 
@@ -159,5 +171,143 @@ describe('Meine Dokumentation', () => {
 		expect(await screen.findByText('Die Übersicht konnte nicht geladen werden.')).toBeTruthy();
 		fireEvent.click(screen.getByText('Erneut versuchen'));
 		await waitFor(() => expect(failing.calls).toHaveLength(2));
+	});
+
+	it('shows the last 30 days by default and everything on request', async () => {
+		const { host } = fakeHost({ 'GET /overview': () => overview }, counsellor);
+		renderWith(host, <OverviewApp />);
+		await screen.findByText('Abschluss');
+		const thirtyDaysAgo = new Date();
+		thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+		const from = [
+			thirtyDaysAgo.getFullYear(),
+			String(thirtyDaysAgo.getMonth() + 1).padStart(2, '0'),
+			String(thirtyDaysAgo.getDate()).padStart(2, '0')
+		].join('-');
+		expect(host.api).toHaveBeenCalledWith(`/overview?from=${from}`, expect.anything());
+		expect((screen.getByLabelText('Zeitraum') as HTMLSelectElement).value).toBe('last30');
+		fireEvent.change(screen.getByLabelText('Zeitraum'), { target: { value: 'all' } });
+		await waitFor(() => expect(host.api).toHaveBeenLastCalledWith('/overview', expect.anything()));
+	});
+
+	it('orders newest first: groups by their newest entry, entries by date, time and creation', async () => {
+		const shuffled = {
+			...overview,
+			reminders: [],
+			entries: [
+				entry('a1', { subject: 'A ohne Uhrzeit', date: '2026-11-20', time: null }),
+				entry('b1', { subject: 'B alt', clientId: 'asker-b', date: '2026-11-01' }),
+				entry('a2', { subject: 'A morgens', date: '2026-11-20', time: '08:00' }),
+				entry('b2', { subject: 'B neu', clientId: 'asker-b', date: '2026-11-21', time: '09:00' }),
+				entry('a3', {
+					subject: 'A abends später angelegt',
+					date: '2026-11-20',
+					time: '18:00',
+					createdAt: '2026-11-20T19:00:00.000Z'
+				}),
+				entry('a4', {
+					subject: 'A abends',
+					date: '2026-11-20',
+					time: '18:00',
+					createdAt: '2026-11-20T18:30:00.000Z'
+				})
+			]
+		};
+		const { host } = fakeHost({ 'GET /overview': () => shuffled }, counsellor);
+		renderWith(host, <OverviewApp />);
+		await screen.findByText('B neu');
+		const groups = screen.getAllByRole('listitem').filter((item) => item.className === 'dk-group');
+		expect(groups.map((group) => group.querySelector('.dk-title')?.textContent)).toEqual([
+			'Ratsuchende Person',
+			'Roter Fuchs'
+		]);
+		fireEvent.click(within(groups[1] as HTMLElement).getByText('Alle 4 Einträge anzeigen'));
+		const titles = (scope: HTMLElement) =>
+			within(scope)
+				.getAllByRole('button')
+				.filter((button) => button.className === 'dk-entryrow')
+				.map((row) => row.querySelector('.dk-title')?.textContent);
+		expect(titles(groups[1] as HTMLElement)).toEqual([
+			'A abends später angelegt',
+			'A abends',
+			'A morgens',
+			'A ohne Uhrzeit'
+		]);
+		expect(titles(groups[0] as HTMLElement)).toEqual(['B neu', 'B alt']);
+
+		fireEvent.click(screen.getByText('Chronologisch'));
+		expect(titles(document.body)).toEqual([
+			'B neu',
+			'A abends später angelegt',
+			'A abends',
+			'A morgens',
+			'A ohne Uhrzeit',
+			'B alt'
+		]);
+	});
+
+	it('keeps the open reminders above the entries', async () => {
+		const { host } = fakeHost({ 'GET /overview': () => overview }, counsellor);
+		renderWith(host, <OverviewApp />);
+		const question = await screen.findByText('Hat der Termin am 19.11. um 14:00 stattgefunden?');
+		const firstEntry = screen.getAllByRole('button').find((button) => button.className === 'dk-entryrow');
+		expect(
+			question.compareDocumentPosition(firstEntry as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+	});
+
+	it('edits an own entry in place and returns to the updated read-only view', async () => {
+		let current = {
+			...entry('1', { subject: 'Abschluss', date: '2026-11-20', visibility: 'private' }),
+			notes: '<p>alt</p>',
+			notesFormat: 'html'
+		};
+		const { host, calls } = fakeHost(
+			{
+				'GET /overview': () => ({
+					...overview,
+					entries: overview.entries.map((listed) =>
+						listed.id === '1' ? { ...listed, subject: current.subject } : listed
+					)
+				}),
+				'GET /overview/entries/1': () => ({
+					entry: current,
+					client: { id: 'asker-a', label: 'Roter Fuchs' }
+				}),
+				'PUT /overview/entries/1': (body) => {
+					current = { ...current, ...body, updatedAt: '2026-11-21T09:00:00.000Z' };
+					return { entry: current, client: { id: 'asker-a', label: 'Roter Fuchs' } };
+				}
+			},
+			counsellor
+		);
+		renderWith(host, <OverviewApp />);
+		fireEvent.click(await screen.findByText('Abschluss'));
+		await screen.findByText('alt');
+		expect(screen.queryByText(/Hier nur zum Lesen/)).toBeNull();
+		expect(screen.getByText('Löschen können Sie den Eintrag im Fall.')).toBeTruthy();
+		expect(screen.queryByText('Löschen')).toBeNull();
+		expect(screen.getByText('Im Fall öffnen')).toBeTruthy();
+
+		fireEvent.click(screen.getByText('Bearbeiten'));
+		expect(screen.getByText('Eintrag bearbeiten')).toBeTruthy();
+		expect(screen.queryByText(/Inhalte aus den Beratungstools/)).toBeNull();
+		fireEvent.change(screen.getByLabelText('Betreff'), { target: { value: 'Abschluss geändert' } });
+		fireEvent.click(screen.getByText('Speichern'));
+
+		const heading = await screen.findByRole('heading', { name: 'Abschluss geändert' });
+		expect(screen.queryByText('Speichern')).toBeNull();
+		expect(screen.getByText('Bearbeiten')).toBeTruthy();
+		expect(heading.closest('.dk-focustarget')).toBe(document.activeElement);
+		const put = calls.find((call) => call.method === 'PUT');
+		expect(put?.path).toBe('/overview/entries/1');
+		expect(put?.body).toMatchObject({ subject: 'Abschluss geändert', visibility: 'private' });
+		expect(put?.body.sessionId).toBeUndefined();
+		expect(put?.body.clientId).toBeUndefined();
+		expect(host.notify).toHaveBeenCalledWith({ type: 'success', text: expect.any(String) });
+
+		await waitFor(() => expect(calls.filter((call) => call.path === '/overview')).toHaveLength(2));
+		fireEvent.click(screen.getByText('Zur Übersicht'));
+		expect(await screen.findByText('Abschluss geändert')).toBeTruthy();
 	});
 });
