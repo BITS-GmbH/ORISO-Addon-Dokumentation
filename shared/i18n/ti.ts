@@ -91,6 +91,9 @@ export const ti: Catalogue = {
 	},
 	reminders: {
 		title: 'ገና ኣይተሰነደን',
+		appointmentQuestion: 'ቆጸራ {date} ሰዓት {time} ተኻይዱ ድዩ?',
+		yes: 'እወ፣ ናብ ሰነድ ኣእትው',
+		no: 'ኣይፋል',
 		appointment: 'ቆጸራ {date}, {time}',
 		call: 'ጻውዒት {date}, {time}',
 		video_call: 'ናይ ቪድዮ ጻውዒት {date}, {time}',

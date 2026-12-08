@@ -105,6 +105,9 @@ export const tr: Catalogue = {
 	},
 	reminders: {
 		title: 'Henüz belgelenmedi',
+		appointmentQuestion: '{date} tarihli, saat {time} randevusu gerçekleşti mi?',
+		yes: 'Evet, belgelere ekle',
+		no: 'Hayır',
 		appointment: 'Randevu: {date}, {time}',
 		call: 'Arama: {date}, {time}',
 		video_call: 'Görüntülü arama: {date}, {time}',

@@ -105,6 +105,9 @@ export const fr: Catalogue = {
 	},
 	reminders: {
 		title: 'Pas encore documenté',
+		appointmentQuestion: 'Le rendez-vous du {date} à {time} a-t-il eu lieu ?',
+		yes: 'Oui, ajouter à la documentation',
+		no: 'Non',
 		appointment: 'Rendez-vous le {date}, {time}',
 		call: 'Appel le {date}, {time}',
 		video_call: 'Appel vidéo le {date}, {time}',

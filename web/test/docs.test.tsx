@@ -199,9 +199,10 @@ describe('Dokumentation', () => {
 		);
 		renderWith(host, <DocsApp />);
 		expect(await screen.findByText('Noch nicht dokumentiert: Videoanruf am 02.12., 14:00')).toBeTruthy();
-		expect(screen.getByText('Noch nicht dokumentiert: Termin am 01.12., 09:30')).toBeTruthy();
+		expect(screen.getByText('Hat der Termin am 01.12. um 09:30 stattgefunden?')).toBeTruthy();
+		expect(screen.getByText('Ja, in Dokumentation übernehmen')).toBeTruthy();
 
-		fireEvent.click(screen.getAllByText('Ausblenden')[1] as HTMLElement);
+		fireEvent.click(screen.getByText('Nein'));
 		await waitFor(() => expect(screen.queryByText(/Termin am 01\.12\./)).toBeNull());
 		expect(calls.some((call) => call.path === '/case/reminders/r2/dismiss')).toBe(true);
 

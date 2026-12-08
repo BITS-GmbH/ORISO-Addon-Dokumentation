@@ -109,6 +109,9 @@ export const de = {
 	},
 	reminders: {
 		title: 'Noch nicht dokumentiert',
+		appointmentQuestion: 'Hat der Termin am {date} um {time} stattgefunden?',
+		yes: 'Ja, in Dokumentation übernehmen',
+		no: 'Nein',
 		appointment: 'Termin am {date}, {time}',
 		call: 'Anruf am {date}, {time}',
 		video_call: 'Videoanruf am {date}, {time}',

@@ -105,6 +105,9 @@ export const en: Complete = {
 	},
 	reminders: {
 		title: 'Not documented yet',
+		appointmentQuestion: 'Did the appointment on {date} at {time} take place?',
+		yes: 'Yes, add to documentation',
+		no: 'No',
 		appointment: 'Appointment on {date}, {time}',
 		call: 'Call on {date}, {time}',
 		video_call: 'Video call on {date}, {time}',

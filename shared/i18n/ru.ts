@@ -105,6 +105,9 @@ export const ru: Catalogue = {
 	},
 	reminders: {
 		title: 'Ещё не задокументировано',
+		appointmentQuestion: 'Состоялась ли встреча {date} в {time}?',
+		yes: 'Да, добавить в документацию',
+		no: 'Нет',
 		appointment: 'Встреча {date}, {time}',
 		call: 'Звонок {date}, {time}',
 		video_call: 'Видеозвонок {date}, {time}',

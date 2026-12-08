@@ -136,23 +136,27 @@ function Reminders({
 	const { m, t, lang } = useI18n();
 	return (
 		<ul className="dk-reminders" aria-label={m.reminders.title}>
-			{reminders.map((reminder) => (
-				<li key={reminder.id} className="dk-reminder">
-					<span className="dk-reminder__text">
-						{m.reminders.title}:{' '}
-						{t(m.reminders[reminder.interactionType], {
-							date: formatDayMonth(reminder.date, lang),
-							time: reminder.time
-						})}
-					</span>
-					<span className="dk-row">
-						<Button onClick={() => onDocument(reminder)}>{m.reminders.document}</Button>
-						<Button variant="secondary" onClick={() => onDismiss(reminder)}>
-							{m.reminders.dismiss}
-						</Button>
-					</span>
-				</li>
-			))}
+			{reminders.map((reminder) => {
+				const when = { date: formatDayMonth(reminder.date, lang), time: reminder.time };
+				const asksWhetherItTookPlace = reminder.interactionType === 'appointment';
+				return (
+					<li key={reminder.id} className="dk-reminder">
+						<span className="dk-reminder__text">
+							{asksWhetherItTookPlace
+								? t(m.reminders.appointmentQuestion, when)
+								: `${m.reminders.title}: ${t(m.reminders[reminder.interactionType], when)}`}
+						</span>
+						<span className="dk-row">
+							<Button onClick={() => onDocument(reminder)}>
+								{asksWhetherItTookPlace ? m.reminders.yes : m.reminders.document}
+							</Button>
+							<Button variant="secondary" onClick={() => onDismiss(reminder)}>
+								{asksWhetherItTookPlace ? m.reminders.no : m.reminders.dismiss}
+							</Button>
+						</span>
+					</li>
+				);
+			})}
 		</ul>
 	);
 }
