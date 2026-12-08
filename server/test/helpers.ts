@@ -6,7 +6,7 @@ import { NAME } from '../src/core/manifest.ts';
 import { migrate } from '../src/db/migrate.ts';
 import { openPool } from '../src/db/pool.ts';
 import type { Claims } from '../src/auth.ts';
-import type { Host, HostAudit, HostContext } from '../src/host.ts';
+import type { Host, HostAudit, HostContext, HostNotification } from '../src/host.ts';
 import { Store } from '../src/store.ts';
 import { ToolsError, type ToolsClient } from '../src/tools.ts';
 
@@ -56,6 +56,11 @@ export class FakeHost implements Host {
 	contextValue: HostContext | null = null;
 	contextSubjects: string[] = [];
 	audits: HostAudit[] = [];
+	eventNotifications: Array<{ claims: Claims; notification: Omit<HostNotification, 'recipient'> }> = [];
+	eventNotificationResult: { ok: boolean; status?: number; error?: string } | Error = {
+		ok: true,
+		status: 202
+	};
 
 	async settings() {
 		return this.settingsValue;
@@ -69,6 +74,13 @@ export class FakeHost implements Host {
 	}
 	async notify() {
 		return true;
+	}
+	async notifyEventCounsellor(claims: Claims, notification: Omit<HostNotification, 'recipient'>) {
+		this.eventNotifications.push({ claims, notification });
+		if (this.eventNotificationResult instanceof Error) {
+			throw this.eventNotificationResult;
+		}
+		return this.eventNotificationResult;
 	}
 	async audit(_claims: unknown, body: HostAudit) {
 		this.audits.push(body);

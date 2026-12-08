@@ -122,6 +122,10 @@ export const tr: Catalogue = {
 		close: 'Kapat',
 		lastChanged: 'son değişiklik {date}'
 	},
+	appointmentNotification: {
+		title: 'Randevuyu belgele',
+		text: '{date} tarihli, saat {time} randevusu sona erdi. Gerçekleşti mi? O zaman şimdi belgelere kaydedebilirsiniz.'
+	},
 	reminders: {
 		title: 'Henüz belgelenmedi',
 		appointmentQuestion: '{date} tarihli, saat {time} randevusu gerçekleşti mi?',

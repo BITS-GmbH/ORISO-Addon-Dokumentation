@@ -4,7 +4,7 @@ import type { Claims } from './auth.ts';
 export type Localized = { de: string } & Partial<Record<string, string>>;
 
 export interface HostNotification {
-	recipient: 'self' | 'asker' | 'counsellors';
+	recipient: 'self' | 'asker' | 'counsellors' | 'event-consultant';
 	appId: string;
 	important: boolean;
 	title: Localized;
@@ -40,6 +40,14 @@ export interface Host {
 	gates(claims: Claims): Promise<HostGates | null>;
 	context(claims: Claims, subject: 'self' | 'asker'): Promise<HostContext | null>;
 	notify(claims: Claims, notification: HostNotification): Promise<boolean>;
+	/**
+	 * Notification with the token of a lifecycle event to the counsellor it names; the outcome
+	 * (HTTP status, or the error) is the caller's to log, since older AddonServices refuse it.
+	 */
+	notifyEventCounsellor(
+		claims: Claims,
+		notification: Omit<HostNotification, 'recipient'>
+	): Promise<{ ok: boolean; status?: number; error?: string }>;
 	audit(claims: Claims, entry: HostAudit): Promise<boolean>;
 }
 
@@ -118,6 +126,18 @@ export const createHost = ({
 		gates: (claims) => getJson<HostGates>('/gates', claims),
 		context: (claims, subject) => getJson<HostContext>(`/context?subject=${subject}`, claims),
 		notify: (claims, notification) => post('/notifications', claims, notification),
+		async notifyEventCounsellor(claims, notification) {
+			try {
+				const response = await request('/notifications', claims, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ recipient: 'event-consultant', ...notification })
+				});
+				return { ok: response.ok, status: response.status };
+			} catch (error) {
+				return { ok: false, error: (error as Error).message };
+			}
+		},
 		audit: (claims, entry) => post('/audit', claims, entry)
 	};
 };

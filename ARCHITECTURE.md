@@ -84,6 +84,14 @@ event is ignored by the unique key. The Träger comes from the service token, no
   optional `durationMinutes` (1 to 1440) and `appointmentKind` (`onsite`, `video`, `phone`, `chat`)
   are stored on the reminder (migration 003) and prefill the entry's duration and type of
   counselling; an invalid value is ignored, reminders stored before keep both empty.
+- For `appointment` the add-on then notifies the counsellor (`POST /host/notifications` with the
+  event's delivery token, recipient `event-consultant`, slot `consultant.session`, `important`),
+  unless the setting `appointmentNotification` (default on, read with the token's agency) is off.
+  The AddonService sends it at most once per event and only while the counsellor is assigned to the
+  session (OpenResilienceInitiative/ORISO-AddonService#9). Title and text name only date and time,
+  since the notification may go out by e-mail. Any refusal or failure (older AddonService: 400 or
+  403; reassigned: 422; already sent: 409) is logged at info and never fails the event, so the
+  reminder is kept and the event not redelivered for it.
 - `session.deleted` deletes the session's reminders, `user.deleted` those of a deleted counsellor;
   reminders older than 30 days are deleted when the next interaction arrives.
 

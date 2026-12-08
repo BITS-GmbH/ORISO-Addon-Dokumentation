@@ -122,6 +122,10 @@ export const fr: Catalogue = {
 		close: 'Fermer',
 		lastChanged: 'modifié le {date}'
 	},
+	appointmentNotification: {
+		title: 'Documenter le rendez-vous',
+		text: 'Le rendez-vous du {date} à {time} est terminé. A-t-il eu lieu ? Vous pouvez alors le saisir dès maintenant dans la documentation.'
+	},
 	reminders: {
 		title: 'Pas encore documenté',
 		appointmentQuestion: 'Le rendez-vous du {date} à {time} a-t-il eu lieu ?',

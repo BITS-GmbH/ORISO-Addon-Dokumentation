@@ -54,6 +54,10 @@ const host: Host = {
 	gates: async () => ({}),
 	context: async () => ({}),
 	notify: async () => true,
+	notifyEventCounsellor: async (_claims: Claims, notification) => {
+		record('Benachrichtigung', notification.text.de);
+		return { ok: true, status: 202 };
+	},
 	audit: async (_claims: Claims, entry) => {
 		record('Audit', entry.summary.de);
 		return true;

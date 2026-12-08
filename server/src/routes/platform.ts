@@ -1,10 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { APPOINTMENT_KINDS, KIND_OF_APPOINTMENT, KINDS, LIMITS, REMINDED } from '../../../shared/api.ts';
+import { localized, type I18n } from '../../../shared/i18n/index.ts';
 import { HttpError, type Core } from '../app.ts';
-import { hasRole, isCounsellor, SERVICE_ROLE } from '../auth.ts';
-import { APP_ID } from '../core/manifest.ts';
+import { hasRole, isCounsellor, SERVICE_ROLE, type Claims } from '../auth.ts';
+import { APP_ID, SLOTS } from '../core/manifest.ts';
 import { localParts, remindersSince } from '../core/reminders.ts';
+import { notifiesAfterAppointments } from '../core/settings.ts';
 
 const eventBody = z.looseObject({
 	id: z.string().optional(),
@@ -20,6 +22,42 @@ const interactionBody = z.object({
 	durationMinutes: z.number().int().min(1).max(LIMITS.durationMinutes).optional().catch(undefined),
 	appointmentKind: z.enum(APPOINTMENT_KINDS).optional().catch(undefined)
 });
+
+/**
+ * Asks the counsellor of an ended appointment to document it, as an ORISO notification that may go
+ * out by e-mail: date and time only, nothing about the client. The reminder is stored either way,
+ * so a refused or failed notification (older AddonService, counsellor reassigned, already sent) is
+ * only logged and never fails the event.
+ */
+const notifyCounsellor = async (
+	core: Core,
+	claims: Claims,
+	occurredAt: Date,
+	log: (message: string) => void
+): Promise<void> => {
+	try {
+		if (!notifiesAfterAppointments(await core.settings(claims))) {
+			log('notification off in the settings');
+			return;
+		}
+		const { time } = localParts(occurredAt, core.timeZone);
+		const vars = (i18n: I18n) => ({ date: i18n.formatDate(occurredAt, 'date', core.timeZone), time });
+		const result = await core.host.notifyEventCounsellor(claims, {
+			appId: APP_ID,
+			important: true,
+			title: localized(({ m }) => m.appointmentNotification.title),
+			text: localized((i18n) => i18n.t(i18n.m.appointmentNotification.text, vars(i18n))),
+			target: { slot: SLOTS.consultantSession }
+		});
+		log(
+			result.ok
+				? 'counsellor notified'
+				: `counsellor not notified (${result.status ? `host answered ${result.status}` : result.error})`
+		);
+	} catch (error) {
+		log(`counsellor not notified (${(error as Error).message})`);
+	}
+};
 
 /** What the AddonService calls besides the API: visibility, statistics, lifecycle events. */
 export const registerPlatformRoutes = (app: FastifyInstance, core: Core): void => {
@@ -100,6 +138,11 @@ export const registerPlatformRoutes = (app: FastifyInstance, core: Core): void =
 				);
 				await store.purgeReminders(remindersSince(now));
 				request.log.info(`${label} ${type}: ${added ? 'reminder stored' : 'already known'}`);
+				if (type === 'appointment') {
+					await notifyCounsellor(core, claims, occurredAt, (message) =>
+						request.log.info(`${label}: ${message}`)
+					);
+				}
 			}
 		}
 		return reply.code(204).send();

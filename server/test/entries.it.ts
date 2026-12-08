@@ -35,6 +35,8 @@ beforeEach(async () => {
 	await t.pool.query('DELETE FROM doc_reminders');
 	t.host.settingsValue = {};
 	t.host.audits = [];
+	t.host.eventNotifications = [];
+	t.host.eventNotificationResult = { ok: true, status: 202 };
 });
 
 describe('migrations', () => {
@@ -325,6 +327,48 @@ describe('reminders', () => {
 		expect(await reminders(inCase(4713))).toEqual([
 			expect.objectContaining({ durationMinutes: null, kind: 'phone' })
 		]);
+	});
+
+	it('asks the counsellor of an ended appointment to document it, without personal data', async () => {
+		expect((await send(interaction())).status).toBe(204);
+		await send(interaction({ id: 'i2', interactionType: 'call' }));
+		await send(interaction({ id: 'i3', interactionType: 'video_call' }));
+		await send(interaction({ id: 'i4', interactionType: 'message' }));
+
+		expect(t.host.eventNotifications).toHaveLength(1);
+		const notification = t.host.eventNotifications[0]?.notification;
+		expect(notification).toEqual({
+			appId: 'documentation',
+			important: true,
+			title: expect.objectContaining({ de: 'Termin dokumentieren' }),
+			text: expect.objectContaining({
+				de: 'Der Termin am 19.11.2026 um 14:00 ist vorbei. Hat er stattgefunden? Dann können Sie ihn jetzt in der Dokumentation erfassen.'
+			}),
+			target: { slot: 'consultant.session' }
+		});
+		expect(Object.keys(notification?.title ?? {}).sort()).toEqual(['de', 'en', 'fr', 'ru', 'ti', 'tr']);
+		expect(Object.keys(notification?.text ?? {}).sort()).toEqual(['de', 'en', 'fr', 'ru', 'ti', 'tr']);
+		for (const text of Object.values(notification?.text ?? {})) {
+			expect(text).toContain('14:00');
+			expect(text).not.toMatch(/maria|asker|4711/);
+		}
+	});
+
+	it('keeps the reminder when the notification is off, refused or fails', async () => {
+		t.host.settingsValue = { appointmentNotification: false };
+		expect((await send(interaction())).status).toBe(204);
+		expect(t.host.eventNotifications).toEqual([]);
+
+		t.host.settingsValue = {};
+		t.host.eventNotificationResult = { ok: false, status: 400 };
+		expect((await send(interaction({ id: 'i2', sessionId: 4712 }))).status).toBe(204);
+		t.host.eventNotificationResult = new Error('connection refused');
+		expect((await send(interaction({ id: 'i3', sessionId: 4713 }))).status).toBe(204);
+
+		expect(t.host.eventNotifications).toHaveLength(2);
+		for (const sessionId of [4711, 4712, 4713]) {
+			expect(await reminders(tokens.counsellor('maria', { sessionId }))).toHaveLength(1);
+		}
 	});
 
 	it('takes the Träger from the service token and ignores malformed interactions', async () => {

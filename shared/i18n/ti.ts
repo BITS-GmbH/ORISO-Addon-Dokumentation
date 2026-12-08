@@ -108,6 +108,10 @@ export const ti: Catalogue = {
 		close: 'ዕጾ',
 		lastChanged: 'ናይ መወዳእታ ለውጢ {date}'
 	},
+	appointmentNotification: {
+		title: 'ቆጸራ ሰንድ',
+		text: 'ቆጸራ {date} ሰዓት {time} ተወዲኡ። ተኻይዱ ድዩ? እንተ ተኻይዱ ሕጂ ኣብ ሰነድ ከተእትውዎ ትኽእሉ ኢኹም።'
+	},
 	reminders: {
 		title: 'ገና ኣይተሰነደን',
 		appointmentQuestion: 'ቆጸራ {date} ሰዓት {time} ተኻይዱ ድዩ?',

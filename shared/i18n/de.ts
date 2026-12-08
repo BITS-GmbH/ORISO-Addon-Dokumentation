@@ -126,6 +126,10 @@ export const de = {
 		close: 'Schließen',
 		lastChanged: 'zuletzt geändert am {date}'
 	},
+	appointmentNotification: {
+		title: 'Termin dokumentieren',
+		text: 'Der Termin am {date} um {time} ist vorbei. Hat er stattgefunden? Dann können Sie ihn jetzt in der Dokumentation erfassen.'
+	},
 	reminders: {
 		title: 'Noch nicht dokumentiert',
 		appointmentQuestion: 'Hat der Termin am {date} um {time} stattgefunden?',

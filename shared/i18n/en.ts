@@ -122,6 +122,10 @@ export const en: Complete = {
 		close: 'Close',
 		lastChanged: 'last changed on {date}'
 	},
+	appointmentNotification: {
+		title: 'Document appointment',
+		text: 'The appointment on {date} at {time} is over. Did it take place? Then you can record it in the documentation now.'
+	},
 	reminders: {
 		title: 'Not documented yet',
 		appointmentQuestion: 'Did the appointment on {date} at {time} take place?',

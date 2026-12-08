@@ -29,6 +29,13 @@ export const SETTINGS_SCHEMA: SettingsSchema = {
 			description:
 				'Beratende können Inhalte, die Ratsuchende in den Beratungstools geteilt haben, in einen Eintrag übernehmen.',
 			default: true
+		},
+		appointmentNotification: {
+			type: 'boolean',
+			title: 'Benachrichtigung nach Terminen',
+			description:
+				'Nach einem Termin erhalten Beratende eine ORISO-Benachrichtigung, den Termin zu dokumentieren (je nach ihren Einstellungen auch per E-Mail, ohne Namen der Ratsuchenden). Die Erinnerung im Fall erscheint immer.',
+			default: true
 		}
 	}
 };
@@ -46,3 +53,6 @@ export const defaultVisibility = (settings: Settings): Visibility =>
 	settings.teamAccess === true ? 'agency' : 'private';
 
 export const allowsToolsImport = (settings: Settings): boolean => settings.toolsImport !== false;
+
+export const notifiesAfterAppointments = (settings: Settings): boolean =>
+	settings.appointmentNotification !== false;

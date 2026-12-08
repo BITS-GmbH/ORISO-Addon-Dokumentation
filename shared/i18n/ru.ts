@@ -122,6 +122,10 @@ export const ru: Catalogue = {
 		close: 'Закрыть',
 		lastChanged: 'изменено {date}'
 	},
+	appointmentNotification: {
+		title: 'Задокументировать встречу',
+		text: 'Встреча {date} в {time} завершилась. Она состоялась? Тогда вы можете сейчас внести её в документацию.'
+	},
 	reminders: {
 		title: 'Ещё не задокументировано',
 		appointmentQuestion: 'Состоялась ли встреча {date} в {time}?',
