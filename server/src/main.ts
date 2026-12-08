@@ -11,9 +11,10 @@ import { createToolsClient } from './tools.ts';
 const config = loadConfig();
 const pool = openPool(config.databaseUrl);
 await migrate(pool);
+const store = new Store(pool);
 
 const { app } = buildApp({
-	store: new Store(pool),
+	store,
 	verify: createVerifier({
 		jwksUrl: `${config.addonServiceUrl}/addons/.well-known/jwks.json`,
 		issuer: config.issuer,
@@ -30,6 +31,11 @@ await app.listen({ port: config.port, host: '0.0.0.0' });
 app.log.info(
 	`${NAME} on :${config.port}, AddonService ${config.addonServiceUrl}, tools ${config.toolsUrl || 'off'}`
 );
+
+store
+	.backfillNotesText()
+	.then((filled) => filled > 0 && app.log.info(`notes text of ${filled} entr(ies) filled in`))
+	.catch((error: Error) => app.log.warn(`notes text not filled in: ${error.message}`));
 
 const stop = async () => {
 	await app.close();

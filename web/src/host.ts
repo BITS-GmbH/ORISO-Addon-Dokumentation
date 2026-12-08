@@ -34,3 +34,9 @@ export const useI18n = (): I18n => {
 	const host = useContext(HostContext);
 	return i18nFor(host?.locale, host?.informal);
 };
+
+const CASE_VIEW = '/sessions/consultant/sessionView/session';
+
+/** The case view with this add-on's documentation open beside it. */
+export const caseDocsPath = (sessionId: number): string =>
+	`${CASE_VIEW}/${sessionId}?${new URLSearchParams({ addon: 'dokumentation/documentation/consultant.session' })}`;

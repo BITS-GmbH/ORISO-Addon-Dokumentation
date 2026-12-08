@@ -38,3 +38,7 @@ export const clientProfileOf = (value: unknown, sessionId: number | undefined): 
 		consultingType: consultingType ?? null
 	};
 };
+
+/** How the overview names the client: the display name when the core shows one, else the username. */
+export const clientLabelOf = (profile: ClientProfile | null): string | null =>
+	profile?.displayName ?? profile?.username ?? null;

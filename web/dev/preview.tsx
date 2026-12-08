@@ -28,20 +28,18 @@ const notify = ({ type, text }: { type: string; text: string }) => {
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 const locale = () => (element('locale') as HTMLSelectElement).value;
 
-const props = (id: string, as: string) => ({
+const props = (id: string, as: string, slot = 'consultant.session') => ({
 	contract: 'oriso-addon/v1',
 	domElement: element(id),
 	addon: { name: 'dokumentation', version: 'preview' },
 	app: { id: 'documentation' },
-	slot: 'consultant.session',
+	slot,
 	user: { id: as, username: as, roles: ['consultant'] },
 	tenant: { id: 1 },
 	locale: locale(),
 	informal: false,
 	theme: {},
-	sessionId: 4711,
-	agencyId: 1,
-	askerId: 'preview-asker',
+	...(slot === 'consultant.session' ? { sessionId: 4711, agencyId: 1, askerId: 'preview-asker' } : {}),
 	api: async (path: string, init: RequestInit = {}) =>
 		fetch(`/api${path}`, {
 			...init,
@@ -54,7 +52,8 @@ const props = (id: string, as: string) => ({
 const panes = [
 	['counsellor', 'counsellor'],
 	['colleague', 'colleague'],
-	['other', 'other']
+	['other', 'other'],
+	['overview', 'navigation']
 ] as const;
 
 const mounted = new Map<string, ReturnType<typeof props>>();
@@ -64,7 +63,7 @@ const renderAll = async () => {
 		if (previous) {
 			await addon.unmount(previous as never);
 		}
-		const next = props(id, as);
+		const next = id === 'overview' ? props(id, as, 'consultant.navigation') : props(id, as);
 		mounted.set(id, next);
 		await addon.mount(next as never);
 	}

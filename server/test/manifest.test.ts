@@ -3,11 +3,11 @@ import { manifest, NAME, VERSION } from '../src/core/manifest.ts';
 import { SETTINGS_SCHEMA } from '../src/core/settings.ts';
 
 describe('manifest', () => {
-	it('describes one counsellor app with a versioned bundle', () => {
+	it('describes one counsellor app, in the case and in the navigation, with a versioned bundle', () => {
 		const value = manifest();
 		expect(value).toMatchObject({ name: NAME, contract: 'oriso-addon/v1', ui: `/ui/${VERSION}/entry.js` });
 		expect(value.apps).toHaveLength(1);
-		expect(value.apps[0]?.slots).toEqual(['consultant.session']);
+		expect(value.apps[0]?.slots).toEqual(['consultant.session', 'consultant.navigation']);
 		expect(value.stats.map((stat) => stat.id)).toContain('entries.groupchat');
 		expect(value.events).toEqual(['user.deleted', 'session.deleted', 'session.interaction']);
 		expect(value.context).toEqual(['client.profile']);

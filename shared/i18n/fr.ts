@@ -150,6 +150,45 @@ export const fr: Catalogue = {
 		abroad: 'hors d’Allemagne',
 		openProfile: 'Ouvrir le profil complet'
 	},
+	overview: {
+		title: 'Ma documentation',
+		intro:
+			"Toutes les entrées de vos dossiers que vous pouvez voir : les vôtres et celles que vos collègues ont rendues visibles pour l'équipe. Les nouvelles entrées se créent dans le dossier.",
+		loadError: "La vue d'ensemble n'a pas pu être chargée.",
+		retry: 'Réessayer',
+		empty:
+			"Aucune entrée de documentation pour l'instant. Dès que vous documentez dans un dossier, les entrées apparaissent ici.",
+		search: 'Rechercher dans l’objet et les observations',
+		period: 'Période',
+		periods: {
+			all: 'Toute la période',
+			last30: '30 derniers jours',
+			last90: '3 derniers mois',
+			last365: '12 derniers mois',
+			custom: 'Période personnalisée'
+		},
+		from: 'Du',
+		to: 'Au',
+		grouping: 'Affichage',
+		byClient: 'Par personne conseillée',
+		chronological: 'Chronologique',
+		unknownClient: 'Personne conseillée',
+		unknownClientHint: 'Le nom apparaît dès que vous ouvrez une fois la documentation de ce dossier.',
+		entryCount: { one: '{count} entrée', many: '{count} entrées', other: '{count} entrées' },
+		lastOn: 'dernière le {date}',
+		openCase: 'Ouvrir la documentation dans le dossier',
+		showAll: 'Afficher les {count} entrées',
+		showLess: 'Afficher moins',
+		shownClients: '{shown} sur {total} personnes conseillées',
+		truncated:
+			'Seules les {count} entrées les plus récentes sont affichées. Affinez avec la recherche, le type de conseil ou la période.',
+		documentInCase: 'Documenter dans le dossier',
+		back: "Retour à la vue d'ensemble",
+		openInCase: 'Ouvrir dans le dossier',
+		editInCase: 'Modifier dans le dossier',
+		readOnly: "Ici en lecture seule. Vous pouvez modifier ou supprimer l'entrée dans le dossier.",
+		notFound: "Cette entrée n'existe plus ou ne vous est plus visible."
+	},
 	audit: {
 		created: 'Entrée de documentation créée',
 		deleted: 'Entrée de documentation supprimée'

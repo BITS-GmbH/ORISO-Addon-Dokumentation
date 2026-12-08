@@ -111,3 +111,35 @@ export interface ClientProfile {
 export interface CaseProfile {
 	profile: ClientProfile | null;
 }
+
+/** An entry in the counsellor's overview: no notes, with the client and the case it opens in. */
+export interface OverviewEntry extends Omit<DocEntry, 'notes' | 'notesFormat'> {
+	clientId: string;
+	sessionId: number;
+}
+
+/** A client of the overview with the label the add-on stored when the case was last opened. */
+export interface OverviewClient {
+	id: string;
+	/** Null until a counsellor opened the documentation of one of the client's cases since the overview exists. */
+	label: string | null;
+}
+
+export interface OverviewReminder extends Reminder {
+	sessionId: number;
+	clientLabel: string | null;
+}
+
+export interface Overview {
+	/** Newest first. */
+	entries: OverviewEntry[];
+	clients: OverviewClient[];
+	reminders: OverviewReminder[];
+	/** More entries match than the overview returns; narrow the filters. */
+	truncated: boolean;
+}
+
+export interface OverviewDetail {
+	entry: DocEntry & { clientId: string; sessionId: number };
+	client: OverviewClient;
+}

@@ -109,7 +109,7 @@ export function DocsApp() {
 const when = (entry: DocEntry, lang: I18n['lang']) =>
 	[formatDay(entry.date, lang), entry.time].filter(Boolean).join(', ');
 
-function Facts({ entry }: { entry: DocEntry }) {
+export function Facts({ entry }: { entry: Omit<DocEntry, 'notes' | 'notesFormat'> }) {
 	const { m, t, lang } = useI18n();
 	return (
 		<span className="dk-row dk-row--tight">

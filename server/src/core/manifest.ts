@@ -8,7 +8,10 @@ export const VERSION = (process.env.ADDON_VERSION || packageJson.version).replac
 const DOCS = 'https://raw.githubusercontent.com/BITS-GmbH/ORISO-Addon-Dokumentation/main/docs';
 export const APP_ID = 'documentation';
 
-export const SLOTS = { consultantSession: 'consultant.session' } as const;
+export const SLOTS = {
+	consultantSession: 'consultant.session',
+	consultantNavigation: 'consultant.navigation'
+} as const;
 
 /** The manifest (contract `oriso-addon/v1`, ADR-034 section 1). */
 export const manifest = () => ({

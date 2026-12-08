@@ -4,11 +4,15 @@ One ORISO add-on (contract `oriso-addon/v1`, ADR-034) for the counselling docume
 DigiSucht (delphi). It is separate from the Beratungstools add-on: different audience (only
 counsellors write here), different access model (author and agency instead of the client's share).
 
-## App and slot
+## App and slots
 
-One app, `documentation`, in the slot `consultant.session` (side panel in the case view). Visibility
-is dynamic: counsellors only. The token for this slot carries the agency, the session and the
-client, verified by the AddonService; every route takes the case from the token.
+One app, `documentation`, in two slots. Visibility is dynamic: counsellors only.
+
+- `consultant.session` (side panel in the case view): the documentation of the case. The token
+  for this slot carries the agency, the session and the client, verified by the AddonService;
+  every `/api/case/**` route takes the case from the token.
+- `consultant.navigation` ("Dokumentation" in the counsellor's navigation): "Meine
+  Dokumentation", the overview across all cases (see below). The token has no case.
 
 ## Entries and access
 
@@ -20,7 +24,7 @@ counselling (`chat`, `video`, `onsite`, `mail`, `phone`, `groupchat`), notes and
   marked `agency` that were written in the token's agency.
 - Only the author changes or deletes an entry; for anyone else the entry does not exist (404).
 - The setting `teamAccess` presets the visibility of new entries per Träger or agency.
-- `user.deleted` for a client deletes their documentation. Entries of a deleted counsellor stay, with
+- `user.deleted` for a client deletes their documentation and the stored case and name snapshot. Entries of a deleted counsellor stay, with
   the author's name as written.
 - Creating and deleting entries goes to ORISO's audit log through the host API.
 
@@ -41,6 +45,44 @@ underline, two heading levels, bullet and numbered lists, tables, undo and redo.
 - Limits: 20,000 characters of text and 200,000 characters of HTML. Empty markup is stored empty.
 - Search in the list and the length limit use a plain-text projection (`shared/notes.ts`). The
   statistics count entries only, and audit entries never carry notes.
+
+## Overview across cases
+
+`GET /api/overview?q=&kind=&from=&to=` and `GET /api/overview/entries/<id>` serve "Meine
+Dokumentation". Access follows the rule of the case view, applied to every case the counsellor can
+open, and is checked on the server for every request:
+
+- Which cases: the sessions in `GET /host/context?subject=self` with the navigation token (the
+  sessions UserService lists for the counsellor, with their agencies, and the counsellor's
+  agencies), cached 30 seconds per counsellor. Nothing the browser sends names a case or a client.
+- Which client a session belongs to: the context has no client ids, so the add-on remembers it in
+  `doc_cases` (tenant, session, client, agency) whenever a verified case token reaches it (opening
+  the documentation, saving an entry). Migration 005 fills it from the entries that already have a
+  session. A session the add-on has never seen in a case token adds nothing to the overview.
+- What is shown: per such case, the counsellor's own entries about its client, and entries marked
+  `agency` written in the case's agency when the counsellor belongs to that agency. Own entries
+  about a client whose cases the counsellor can no longer open are not shown, as in the case view.
+- Each entry links to one case: the session it was written in when that one grants access,
+  otherwise the most recently seen case of the client that does.
+- Search covers subject and notes text: `doc_entries.notes_text` is the plain-text projection of
+  the notes, written with every entry and filled at start for older entries (until then the raw
+  notes are searched). It also matches the stored client name. Kind and period filter in SQL; the
+  answer has at most 1000 entries (newest first) and says when there are more. The list carries no
+  notes; the detail route returns one entry with notes after the same check.
+- Pending reminders are those of all the counsellor's sessions (the same rule as in the case),
+  limited to the sessions in the host context, each with the session to open.
+
+Client names: without a case token the add-on cannot ask the host for the client's profile, so it
+stores a snapshot. Whenever the documentation of a case is opened (`GET /api/case/profile`) or an
+entry is saved, it takes the client's display name, or the username when there is no display name,
+from `clientProfile` of `/host/context?subject=asker` (the same master data the Stammdaten card
+shows) and stores it in `doc_cases.client_label`. The overview shows the newest stored name of a
+client; clients whose case has not been opened since then appear as "Ratsuchende Person" with a hint.
+The snapshot is deleted with the client (`user.deleted`) or the session (`session.deleted`), and a
+renamed display name shows after the next opening of the case.
+
+The case link is `/sessions/consultant/sessionView/session/<id>?addon=dokumentation/documentation/consultant.session`,
+the same form the Beratungstools profile tile uses.
 
 ## Reading from Beratungstools
 

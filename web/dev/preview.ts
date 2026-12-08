@@ -38,6 +38,7 @@ const token = (claims: Record<string, unknown>) => {
 const inCase = { roles: ['consultant'], askerId: 'preview-asker', sessionId: 4711 };
 const ROLES: Record<string, Record<string, unknown>> = {
 	counsellor: { sub: 'preview-counsellor', username: 'maria.beispiel', agencyId: 1, ...inCase },
+	navigation: { sub: 'preview-counsellor', username: 'maria.beispiel', roles: ['consultant'] },
 	colleague: { sub: 'preview-colleague', username: 'jonas.kollege', agencyId: 1, ...inCase },
 	other: { sub: 'preview-other', username: 'andere.stelle', agencyId: 2, ...inCase }
 };
@@ -52,7 +53,15 @@ const record = (kind: string, text: string) => {
 const host: Host = {
 	settings: async () => settings,
 	gates: async () => ({}),
-	context: async () => ({}),
+	context: async (claims, subject) =>
+		subject === 'self'
+			? {
+					sessions: [
+						{ id: 4711, agencyId: claims.sub === 'preview-other' ? 2 : 1, consultantId: claims.sub }
+					],
+					agencyIds: [claims.sub === 'preview-other' ? 2 : 1]
+				}
+			: { clientProfile: { sessionId: 4711, username: 'ratsuchend-42', displayName: 'Roter Fuchs' } },
 	notify: async () => true,
 	notifyEventCounsellor: async (_claims: Claims, notification) => {
 		record('Benachrichtigung', notification.text.de);
@@ -114,6 +123,7 @@ app.put('/dev/settings', async (request) => Object.assign(settings, request.body
 app.post('/dev/reset', async () => {
 	await pool.query('DELETE FROM doc_entries');
 	await pool.query('DELETE FROM doc_reminders');
+	await pool.query('DELETE FROM doc_cases');
 	log.length = 0;
 	return { ok: true };
 });

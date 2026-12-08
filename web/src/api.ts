@@ -1,4 +1,14 @@
-import type { CaseDocs, CaseProfile, DocEntry, EntryInput, ToolSource, ToolText } from '../../shared/api.ts';
+import type {
+	CaseDocs,
+	CaseProfile,
+	DocEntry,
+	EntryInput,
+	Kind,
+	Overview,
+	OverviewDetail,
+	ToolSource,
+	ToolText
+} from '../../shared/api.ts';
 import type { HostProps } from './host.ts';
 
 export class ApiError extends Error {
@@ -43,3 +53,22 @@ export const docsApi = (api: Call, lang: string) => {
 };
 
 export type DocsApi = ReturnType<typeof docsApi>;
+
+export interface OverviewFilter {
+	q?: string;
+	kind?: Kind;
+	from?: string;
+	to?: string;
+}
+
+export const overviewApi = (api: Call) => ({
+	load: (filter: OverviewFilter) => {
+		const params = new URLSearchParams(
+			Object.entries(filter).filter((pair): pair is [string, string] => Boolean(pair[1]))
+		).toString();
+		return request<Overview>(api, `/overview${params ? `?${params}` : ''}`);
+	},
+	entry: (id: string) => request<OverviewDetail>(api, `/overview/entries/${encodeURIComponent(id)}`)
+});
+
+export type OverviewApi = ReturnType<typeof overviewApi>;

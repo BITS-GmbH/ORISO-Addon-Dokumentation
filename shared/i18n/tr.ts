@@ -150,6 +150,44 @@ export const tr: Catalogue = {
 		abroad: 'Almanya dışında',
 		openProfile: 'Profilin tamamını aç'
 	},
+	overview: {
+		title: 'Dokümantasyonum',
+		intro:
+			'Görmenize izin verilen tüm vaka kayıtları: kendi kayıtlarınız ve meslektaşlarınızın ekibe açtığı kayıtlar. Yeni kayıtları vakada oluşturursunuz.',
+		loadError: 'Genel bakış yüklenemedi.',
+		retry: 'Tekrar dene',
+		empty:
+			'Henüz dokümantasyon kaydı yok. Bir vakada dokümante etmeye başladığınızda kayıtlar burada görünür.',
+		search: 'Konu ve gözlemlerde ara',
+		period: 'Dönem',
+		periods: {
+			all: 'Tüm zamanlar',
+			last30: 'Son 30 gün',
+			last90: 'Son 3 ay',
+			last365: 'Son 12 ay',
+			custom: 'Özel dönem'
+		},
+		from: 'Başlangıç',
+		to: 'Bitiş',
+		grouping: 'Görünüm',
+		byClient: 'Danışana göre',
+		chronological: 'Kronolojik',
+		unknownClient: 'Danışan',
+		unknownClientHint: 'Bu vakanın dokümantasyonunu bir kez açtığınızda ad görünür.',
+		entryCount: { one: '{count} kayıt', other: '{count} kayıt' },
+		lastOn: 'en son {date}',
+		openCase: 'Vakadaki dokümantasyonu aç',
+		showAll: 'Tüm {count} kaydı göster',
+		showLess: 'Daha az göster',
+		shownClients: '{shown} / {total} danışan',
+		truncated: 'Yalnızca en yeni {count} kayıt gösteriliyor. Arama, danışmanlık türü veya dönemle daraltın.',
+		documentInCase: 'Vakada dokümante et',
+		back: 'Genel bakışa dön',
+		openInCase: 'Vakada aç',
+		editInCase: 'Vakada düzenle',
+		readOnly: 'Burada yalnızca okunabilir. Kaydı vakada değiştirebilir veya silebilirsiniz.',
+		notFound: 'Bu kayıt artık yok veya artık sizin için görünür değil.'
+	},
 	audit: {
 		created: 'Dokümantasyon kaydı oluşturuldu',
 		deleted: 'Dokümantasyon kaydı silindi'

@@ -9,6 +9,7 @@ import { manifest, VERSION } from './core/manifest.ts';
 import { SETTINGS_SCHEMA, withDefaults, type Settings } from './core/settings.ts';
 import type { Host } from './host.ts';
 import { registerCaseRoutes } from './routes/case.ts';
+import { registerOverviewRoutes } from './routes/overview.ts';
 import { registerPlatformRoutes } from './routes/platform.ts';
 import type { Store } from './store.ts';
 import type { ToolsClient } from './tools.ts';
@@ -147,6 +148,7 @@ export const buildApp = (options: AppOptions): { app: FastifyInstance; core: Cor
 		secured.addHook('onRequest', authenticate);
 		registerPlatformRoutes(secured, core);
 		registerCaseRoutes(secured, core);
+		registerOverviewRoutes(secured, core);
 	});
 
 	return { app, core };

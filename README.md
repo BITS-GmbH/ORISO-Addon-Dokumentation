@@ -3,7 +3,8 @@
 Counselling documentation for ORISO as an add-on (contract `oriso-addon/v1`, ADR-034), behind the
 [AddonService](https://github.com/OpenResilienceInitiative/ORISO-AddonService). Counsellors
 document each counselling contact of a case: subject, date, time, duration, type of counselling
-and observations, private or visible to colleagues of the same agency. Shared content from the
+and observations, private or visible to colleagues of the same agency. "Meine Dokumentation" in the
+counsellor's navigation lists every entry they may see across all their cases. Shared content from the
 [Beratungstools](https://github.com/BITS-GmbH/ORISO-Addon-Beratungstools) add-on can be inserted
 into an entry. Design: [ARCHITECTURE.md](ARCHITECTURE.md). Description for admins:
 [docs/README.md](docs/README.md).
@@ -23,7 +24,7 @@ into an entry. Design: [ARCHITECTURE.md](ARCHITECTURE.md). Description for admin
 ```sh
 npm install
 npm run db:up             # MariaDB on localhost:3308 (compose.yaml)
-npm run preview           # http://localhost:5180/dev/preview.html: two counsellors of one agency and one of another
+npm run preview           # http://localhost:5180/dev/preview.html: two counsellors of one agency, one of another, and the overview
 npm test                  # unit tests, server and web
 npm run test:integration  # against MariaDB (database dokumentation_test)
 npm run lint && npm run typecheck

@@ -17,8 +17,8 @@ import { APP_ID } from '../core/manifest.ts';
 import { remindersSince } from '../core/reminders.ts';
 import { allowsToolsImport, defaultVisibility } from '../core/settings.ts';
 import { storedNotes } from '../notes.ts';
-import { clientProfileOf } from '../profile.ts';
-import type { Author, ReminderOwner } from '../store.ts';
+import { clientLabelOf, clientProfileOf } from '../profile.ts';
+import type { Author, KnownCase, ReminderOwner } from '../store.ts';
 import { ToolsError } from '../tools.ts';
 
 export const entryBody = z
@@ -76,6 +76,39 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 			? null
 			: { tenantId: author.tenantId, consultantId: author.counsellorId, sessionId: author.sessionId };
 
+	const knownCase = (author: Author): KnownCase | null =>
+		author.sessionId === null
+			? null
+			: {
+					tenantId: author.tenantId,
+					sessionId: author.sessionId,
+					askerId: author.askerId,
+					agencyId: author.agencyId
+				};
+
+	/** Notes which client the token's session belongs to, for the overview, which only knows session ids. */
+	const remember = async (author: Author) => {
+		const known = knownCase(author);
+		if (known) {
+			await store.rememberCase(known, core.now());
+		}
+	};
+
+	/** Stores the client's name for the overview; best effort, the request does not wait for the host. */
+	const refreshLabel = (request: FastifyRequest, author: Author) => {
+		const known = knownCase(author);
+		if (!known) {
+			return;
+		}
+		void (async () => {
+			const context = await host.context(request.claims, 'asker');
+			const label = clientLabelOf(clientProfileOf(context?.clientProfile, request.claims.sessionId));
+			if (label) {
+				await store.setClientLabel(known, label, core.now());
+			}
+		})().catch((error: Error) => request.log.warn(`client label not stored: ${error.message}`));
+	};
+
 	const idOf = (request: FastifyRequest) => z.uuid().parse((request.params as { id: string }).id);
 
 	const audit = (request: FastifyRequest, action: string, text: (m: Messages) => string) =>
@@ -89,6 +122,7 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 	app.get('/api/case/entries', async (request): Promise<CaseDocs> => {
 		const reader = inCase(request);
 		const owner = reminderOwner(reader);
+		await remember(reader);
 		const [entries, reminders, settings] = await Promise.all([
 			store.entries(reader),
 			owner ? store.reminders(owner, remindersSince(core.now())) : [],
@@ -96,21 +130,31 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 		]);
 		return {
 			entries,
-			reminders,
+			reminders: reminders.map(({ sessionId: _sessionId, ...reminder }) => reminder),
 			defaultVisibility: defaultVisibility(settings),
 			toolsImport: tools.available && allowsToolsImport(settings)
 		};
 	});
 
 	app.get('/api/case/profile', async (request): Promise<CaseProfile> => {
-		inCase(request);
+		const author = inCase(request);
 		const context = await host.context(request.claims, 'asker');
-		return { profile: clientProfileOf(context?.clientProfile, request.claims.sessionId) };
+		const profile = clientProfileOf(context?.clientProfile, request.claims.sessionId);
+		const known = knownCase(author);
+		const label = clientLabelOf(profile);
+		if (known && label) {
+			await store
+				.setClientLabel(known, label, core.now())
+				.catch((error: Error) => request.log.warn(`client label not stored: ${error.message}`));
+		}
+		return { profile };
 	});
 
 	app.post('/api/case/entries', async (request, reply) => {
 		const author = inCase(request);
 		const entry = await store.create(author, entryBody.parse(request.body), core.now());
+		await remember(author);
+		refreshLabel(request, author);
 		audit(request, 'documentation.created', (m) => m.audit.created);
 		return reply.code(201).send(entry);
 	});
@@ -121,6 +165,8 @@ export const registerCaseRoutes = (app: FastifyInstance, core: Core): void => {
 		if (!entry) {
 			throw new HttpError(404, 'no such entry of yours');
 		}
+		await remember(reader);
+		refreshLabel(request, reader);
 		return entry;
 	});
 

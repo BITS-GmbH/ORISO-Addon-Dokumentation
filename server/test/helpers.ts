@@ -38,6 +38,8 @@ export const testVerifier = () =>
 
 export const tokens = {
 	asker: (sub = 'asker-1') => signToken({ sub, username: `user_${sub}`, roles: ['user'] }),
+	/** A counsellor outside a case, as in the navigation: no agency, session or client. */
+	navigation: (sub: string) => signToken({ sub, username: sub, roles: ['consultant'] }),
 	counsellor: (sub = 'consultant-1', extra: Record<string, unknown> = {}) =>
 		signToken({
 			sub,
@@ -54,6 +56,8 @@ export const tokens = {
 export class FakeHost implements Host {
 	settingsValue: Record<string, unknown> | null = {};
 	contextValue: HostContext | null = null;
+	/** `/host/context?subject=self` per counsellor; `contextValue` for anyone not listed. */
+	selfContexts: Record<string, HostContext | null> = {};
 	contextSubjects: string[] = [];
 	audits: HostAudit[] = [];
 	eventNotifications: Array<{ claims: Claims; notification: Omit<HostNotification, 'recipient'> }> = [];
@@ -68,9 +72,11 @@ export class FakeHost implements Host {
 	async gates() {
 		return null;
 	}
-	async context(_claims: Claims, subject: 'self' | 'asker') {
+	async context(claims: Claims, subject: 'self' | 'asker') {
 		this.contextSubjects.push(subject);
-		return this.contextValue;
+		return subject === 'self' && claims.sub in this.selfContexts
+			? (this.selfContexts[claims.sub] ?? null)
+			: this.contextValue;
 	}
 	async notify() {
 		return true;

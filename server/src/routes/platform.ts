@@ -109,6 +109,7 @@ export const registerPlatformRoutes = (app: FastifyInstance, core: Core): void =
 			const sessionId = z.number().int().safeParse(event.sessionId);
 			if (sessionId.success) {
 				const removed = await store.deleteSessionReminders(claims.tenantId, sessionId.data);
+				await store.deleteCase(claims.tenantId, sessionId.data);
 				request.log.info(`${label}: ${removed} reminder(s)`);
 			}
 		}

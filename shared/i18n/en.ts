@@ -150,6 +150,44 @@ export const en: Complete = {
 		abroad: 'outside Germany',
 		openProfile: 'Open full profile'
 	},
+	overview: {
+		title: 'My documentation',
+		intro:
+			'All entries from your cases that you may see: your own and the entries your colleagues made visible to the team. You create new entries in the case.',
+		loadError: 'The overview could not be loaded.',
+		retry: 'Try again',
+		empty: 'No documentation entries yet. As soon as you document in a case, the entries appear here.',
+		search: 'Search subject and observations',
+		period: 'Period',
+		periods: {
+			all: 'All time',
+			last30: 'Last 30 days',
+			last90: 'Last 3 months',
+			last365: 'Last 12 months',
+			custom: 'Custom period'
+		},
+		from: 'From',
+		to: 'To',
+		grouping: 'View',
+		byClient: 'By client',
+		chronological: 'Chronological',
+		unknownClient: 'Client',
+		unknownClientHint: 'The name appears once you open the documentation of this case.',
+		entryCount: { one: '{count} entry', other: '{count} entries' },
+		lastOn: 'last on {date}',
+		openCase: 'Open documentation in the case',
+		showAll: 'Show all {count} entries',
+		showLess: 'Show less',
+		shownClients: '{shown} of {total} clients',
+		truncated:
+			'Only the latest {count} entries are shown. Narrow them down with search, type of counselling or period.',
+		documentInCase: 'Document in the case',
+		back: 'Back to the overview',
+		openInCase: 'Open in the case',
+		editInCase: 'Edit in the case',
+		readOnly: 'Read only here. You can change or delete the entry in the case.',
+		notFound: 'This entry no longer exists or is no longer visible to you.'
+	},
 	audit: {
 		created: 'Documentation entry created',
 		deleted: 'Documentation entry deleted'

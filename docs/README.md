@@ -6,6 +6,17 @@ Beratende dokumentieren im Fall jeden Beratungskontakt: Betreff, Datum, Uhrzeit,
 
 Jeder Eintrag ist entweder privat (nur die Person, die ihn angelegt hat) oder für die Kolleg:innen derselben Beratungsstelle sichtbar. Die Voreinstellung für neue Einträge legt die Einstellung „Neue Einträge für Kolleg:innen der Beratungsstelle sichtbar“ fest; für Teamberatungsstellen einschalten. Ändern oder löschen kann einen Eintrag nur, wer ihn angelegt hat.
 
+## Meine Dokumentation
+
+In der Navigation der Beratenden führt „Dokumentation“ zu „Meine Dokumentation“: alle Einträge aus allen eigenen Fällen auf einen Blick, nach denselben Regeln wie im Fall. Zu sehen sind die eigenen Einträge und die für das Team sichtbaren Einträge der Kolleg:innen derselben Beratungsstelle, jeweils nur für Fälle, die die beratende Person in ORISO öffnen darf; welche das sind, prüft das Add-on bei jedem Aufruf bei ORISO.
+
+- Standardmäßig nach Ratsuchenden gruppiert, die Gruppe mit dem neuesten Eintrag zuerst; jede Gruppe zeigt Name, Zahl der Einträge, das letzte Datum und „Dokumentation im Fall öffnen“. Umschaltbar auf eine chronologische Liste.
+- Suche in Betreff und Beobachtungen (auch im Namen der ratsuchenden Person), Filter nach Beratungsart und Zeitraum, „Mehr anzeigen“ wie im Fall.
+- Ein Klick zeigt den Eintrag zum Lesen; ändern und löschen geht weiter nur im Fall („Im Fall bearbeiten“).
+- Oben stehen die offenen Erinnerungen („Hat der Termin … stattgefunden?“) aus allen Fällen, jeweils mit „Im Fall dokumentieren“.
+
+Der Name der ratsuchenden Person ist der Anzeigename, wie ORISO ihn Beratenden zeigt, sonst der Benutzername. Außerhalb eines Falls gibt ORISO Add-ons keine Namen heraus; deshalb merkt sich das Add-on den Namen, wenn die Dokumentation eines Falls geöffnet oder ein Eintrag gespeichert wird. Bis dahin steht dort „Ratsuchende Person“. Fälle, deren Dokumentation seit der Einführung der Übersicht noch nie geöffnet wurde und zu denen es noch keinen Eintrag gibt, erscheinen erst danach.
+
 ## Stammdaten
 
 Oben in der Dokumentation stehen die Stammdaten der ratsuchenden Person, so wie das Profil der ratsuchenden Person in ORISO sie Beratenden zeigt (Benutzername, Thema, Alter, Bundesland und, je nach Beratungsart, Anzeigename und Postleitzahl), dazu ein Link auf das vollständige Profil. Der Bereich lässt sich zuklappen und ist nur zum Lesen. Das Add-on speichert diese Daten nicht. Ältere ORISO-Versionen geben die Stammdaten nicht an Add-ons weiter; dann erscheint nur der Link.
@@ -30,4 +41,4 @@ ORISO-Admin zeigt die Zahl der Dokumentationseinträge je Träger, insgesamt und
 
 ## Datenschutz
 
-Die Einträge liegen in der eigenen Datenbank des Add-ons. Wird das Konto einer ratsuchenden Person gelöscht, löscht das Add-on ihre Dokumentation mit. Erinnerungen enthalten nur Fall, beratende Person, Art und Zeitpunkt des Kontakts, bei Terminen auch Dauer und Beratungsart; sie werden mit dem Fall oder dem Konto der beratenden Person gelöscht. Anlegen und Löschen von Einträgen landen im Audit-Log von ORISO.
+Die Einträge liegen in der eigenen Datenbank des Add-ons. Für die Übersicht merkt es sich je Fall die ratsuchende Person, die Beratungsstelle und deren Namen, wie ORISO ihn im Fall zeigt. Wird das Konto einer ratsuchenden Person gelöscht, löscht das Add-on ihre Dokumentation und diese Angaben mit; wird ein Fall gelöscht, die Angaben zu diesem Fall. Erinnerungen enthalten nur Fall, beratende Person, Art und Zeitpunkt des Kontakts, bei Terminen auch Dauer und Beratungsart; sie werden mit dem Fall oder dem Konto der beratenden Person gelöscht. Anlegen und Löschen von Einträgen landen im Audit-Log von ORISO.

@@ -154,6 +154,63 @@ export const de = {
 		abroad: 'außerhalb Deutschlands',
 		openProfile: 'Vollständiges Profil öffnen'
 	},
+	overview: {
+		title: 'Meine Dokumentation',
+		intro: {
+			formal:
+				'Alle Einträge aus Ihren Fällen, die Sie sehen dürfen: Ihre eigenen und die für das Team sichtbaren Einträge Ihrer Kolleg:innen. Neue Einträge legen Sie im Fall an.',
+			informal:
+				'Alle Einträge aus deinen Fällen, die du sehen darfst: deine eigenen und die für das Team sichtbaren Einträge deiner Kolleg:innen. Neue Einträge legst du im Fall an.'
+		},
+		loadError: 'Die Übersicht konnte nicht geladen werden.',
+		retry: 'Erneut versuchen',
+		empty: {
+			formal:
+				'Noch keine Dokumentationseinträge. Sobald Sie in einem Fall dokumentieren, erscheinen die Einträge hier.',
+			informal:
+				'Noch keine Dokumentationseinträge. Sobald du in einem Fall dokumentierst, erscheinen die Einträge hier.'
+		},
+		search: 'Betreff und Beobachtungen durchsuchen',
+		period: 'Zeitraum',
+		periods: {
+			all: 'Gesamter Zeitraum',
+			last30: 'Letzte 30 Tage',
+			last90: 'Letzte 3 Monate',
+			last365: 'Letzte 12 Monate',
+			custom: 'Eigener Zeitraum'
+		},
+		from: 'Von',
+		to: 'Bis',
+		grouping: 'Anzeige',
+		byClient: 'Nach Ratsuchenden',
+		chronological: 'Chronologisch',
+		unknownClient: 'Ratsuchende Person',
+		unknownClientHint: {
+			formal: 'Der Name erscheint, sobald Sie die Dokumentation dieses Falls einmal öffnen.',
+			informal: 'Der Name erscheint, sobald du die Dokumentation dieses Falls einmal öffnest.'
+		},
+		entryCount: { one: '{count} Eintrag', other: '{count} Einträge' },
+		lastOn: 'zuletzt am {date}',
+		openCase: 'Dokumentation im Fall öffnen',
+		showAll: 'Alle {count} Einträge anzeigen',
+		showLess: 'Weniger anzeigen',
+		shownClients: '{shown} von {total} Ratsuchenden',
+		truncated: {
+			formal:
+				'Es werden nur die neuesten {count} Einträge angezeigt. Grenzen Sie die Auswahl mit Suche, Beratungsart oder Zeitraum ein.',
+			informal:
+				'Es werden nur die neuesten {count} Einträge angezeigt. Grenze die Auswahl mit Suche, Beratungsart oder Zeitraum ein.'
+		},
+		documentInCase: 'Im Fall dokumentieren',
+		back: 'Zur Übersicht',
+		openInCase: 'Im Fall öffnen',
+		editInCase: 'Im Fall bearbeiten',
+		readOnly: {
+			formal: 'Hier nur zum Lesen. Ändern und löschen können Sie den Eintrag im Fall.',
+			informal: 'Hier nur zum Lesen. Ändern und löschen kannst du den Eintrag im Fall.'
+		},
+		notFound: 'Diesen Eintrag gibt es nicht mehr, oder er ist nicht mehr sichtbar.'
+	},
 	audit: {
 		created: 'Dokumentationseintrag angelegt',
 		deleted: 'Dokumentationseintrag gelöscht'

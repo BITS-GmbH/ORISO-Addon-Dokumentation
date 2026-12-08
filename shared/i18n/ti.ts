@@ -136,6 +136,42 @@ export const ti: Catalogue = {
 		abroad: 'ካብ ጀርመን ወጻኢ',
 		openProfile: 'ምሉእ ፕሮፋይል ክፈት'
 	},
+	overview: {
+		title: 'ናተይ ሰነድ',
+		intro: 'ካብ ጉዳያትካ ክትርእዮም ዝፍቀደልካ ኩሎም መእተዊታት፡ ናትካን ብመሳርሕትኻ ንጉጅለ ዝተኸፍቱን። ሓደሽቲ መእተዊታት ኣብ ጉዳይ ትፈጥሮም።',
+		loadError: 'ሓፈሻዊ ትሕዝቶ ክጽዓን ኣይከኣለን።',
+		retry: 'እንደገና ፈትን',
+		empty: 'ገና ናይ ሰነድ መእተዊ የለን። ኣብ ጉዳይ ምስ ሰነድካ መእተዊታት ኣብዚ ይርኣዩ።',
+		search: 'ኣብ ኣርእስትን ዕዙባትን ድለ',
+		period: 'ግዜ',
+		periods: {
+			all: 'ኩሉ ግዜ',
+			last30: 'ዝሓለፉ 30 መዓልታት',
+			last90: 'ዝሓለፉ 3 ኣዋርሕ',
+			last365: 'ዝሓለፉ 12 ኣዋርሕ',
+			custom: 'ናይ ገዛእ ርእስኻ ግዜ'
+		},
+		from: 'ካብ',
+		to: 'ክሳብ',
+		grouping: 'ኣቀራርባ',
+		byClient: 'ብተማኸርቲ',
+		chronological: 'ብግዜ',
+		unknownClient: 'ተማኻሪ',
+		unknownClientHint: 'ሰነድ ናይዚ ጉዳይ ሓንሳእ ምስ ከፈትካ እቲ ስም ይርአ።',
+		entryCount: { one: '{count} መእተዊ', other: '{count} መእተዊታት' },
+		lastOn: 'ናይ መወዳእታ {date}',
+		openCase: 'ኣብ ጉዳይ ሰነድ ክፈት',
+		showAll: 'ኩሎም {count} መእተዊታት ኣርኢ',
+		showLess: 'ውሑድ ኣርኢ',
+		shownClients: '{shown} ካብ {total} ተማኸርቲ',
+		truncated: 'እቶም ሓደሽቲ {count} መእተዊታት ጥራይ እዮም ዝርኣዩ። ብድለያ፡ ዓይነት ምኽሪ ወይ ግዜ ኣጸብብ።',
+		documentInCase: 'ኣብ ጉዳይ ሰንድ',
+		back: 'ናብ ሓፈሻዊ ትሕዝቶ',
+		openInCase: 'ኣብ ጉዳይ ክፈት',
+		editInCase: 'ኣብ ጉዳይ ኣመሓይሽ',
+		readOnly: 'ኣብዚ ንምንባብ ጥራይ። ነቲ መእተዊ ኣብ ጉዳይ ክትቕይሮ ወይ ክትድምስሶ ትኽእል።',
+		notFound: 'እዚ መእተዊ የለን ወይ ድማ ንዓኻ ኣይርአን።'
+	},
 	audit: {
 		created: 'ናይ ሰነድ መእተዊ ተፈጢሩ',
 		deleted: 'ናይ ሰነድ መእተዊ ተደምሲሱ'

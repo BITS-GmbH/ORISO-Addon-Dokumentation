@@ -2,6 +2,7 @@ import { Provider } from '@oriso/web-kit';
 import type { CSSProperties } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { DocsApp } from './core/DocsApp.tsx';
+import { OverviewApp } from './core/OverviewApp.tsx';
 import { HostContext, type HostProps } from './host.ts';
 import { installStyles } from './styles.ts';
 
@@ -15,6 +16,7 @@ const render = (props: HostProps) => {
 					{props.slot === 'consultant.session' && (
 						<DocsApp key={`${props.askerId ?? ''}:${props.sessionId ?? ''}`} />
 					)}
+					{props.slot === 'consultant.navigation' && <OverviewApp />}
 				</div>
 			</HostContext.Provider>
 		</Provider>
