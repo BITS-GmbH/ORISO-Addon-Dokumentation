@@ -78,9 +78,9 @@ describe('Meine Dokumentation', () => {
 		expect(fuchs.getByText('Vorgespräch')).toBeTruthy();
 		expect(within(groups[1] as HTMLElement).getByText('1 Eintrag, zuletzt am 19.11.2026')).toBeTruthy();
 		expect(
-			screen.getByText('Der Name erscheint, sobald Sie die Dokumentation dieses Falls einmal öffnen.')
+			screen.getByText('Der Name erscheint, sobald Sie die Dokumentation dieses Gesprächs einmal öffnen.')
 		).toBeTruthy();
-		fireEvent.click(fuchs.getByText('Dokumentation im Fall öffnen'));
+		fireEvent.click(fuchs.getByText('Dokumentation im Gespräch öffnen'));
 		expect(host.navigate).toHaveBeenCalledWith(`${CASE}/11?${PANEL}`);
 	});
 
@@ -89,7 +89,7 @@ describe('Meine Dokumentation', () => {
 		renderWith(host, <OverviewApp />);
 		expect(await screen.findByText('Hat der Termin am 19.11. um 14:00 stattgefunden?')).toBeTruthy();
 		expect(screen.getByText('ratsuchend-7')).toBeTruthy();
-		fireEvent.click(screen.getByText('Im Fall dokumentieren'));
+		fireEvent.click(screen.getByText('Im Gespräch dokumentieren'));
 		expect(host.navigate).toHaveBeenCalledWith(`${CASE}/22?${PANEL}`);
 	});
 
@@ -130,7 +130,7 @@ describe('Meine Dokumentation', () => {
 		expect((await screen.findByText('fett')).tagName).toBe('STRONG');
 		expect(screen.getByText('Nur die Person, die den Eintrag angelegt hat, kann ihn ändern.')).toBeTruthy();
 		expect(screen.queryByText('Bearbeiten')).toBeNull();
-		fireEvent.click(screen.getByText('Im Fall öffnen'));
+		fireEvent.click(screen.getByText('Im Gespräch öffnen'));
 		expect(host.navigate).toHaveBeenCalledWith(`${CASE}/22?${PANEL}`);
 		fireEvent.click(screen.getByText('Zur Übersicht'));
 		expect(await screen.findByText('Abschluss')).toBeTruthy();
@@ -285,9 +285,9 @@ describe('Meine Dokumentation', () => {
 		fireEvent.click(await screen.findByText('Abschluss'));
 		await screen.findByText('alt');
 		expect(screen.queryByText(/Hier nur zum Lesen/)).toBeNull();
-		expect(screen.getByText('Löschen können Sie den Eintrag im Fall.')).toBeTruthy();
+		expect(screen.getByText('Löschen können Sie den Eintrag im Gespräch.')).toBeTruthy();
 		expect(screen.queryByText('Löschen')).toBeNull();
-		expect(screen.getByText('Im Fall öffnen')).toBeTruthy();
+		expect(screen.getByText('Im Gespräch öffnen')).toBeTruthy();
 
 		fireEvent.click(screen.getByText('Bearbeiten'));
 		expect(screen.getByText('Eintrag bearbeiten')).toBeTruthy();

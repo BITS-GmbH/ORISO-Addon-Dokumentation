@@ -89,7 +89,7 @@ open, and is checked on the server for every request:
   neither here nor in the case.
 - Delete stays in the case: the case writes `documentation.deleted` to the audit log with subject
   `asker`, which the AddonService resolves from the token's client; a navigation token has none,
-  so the overview could only audit without the client. The UI says so ("Löschen können Sie den Eintrag im Fall.").
+  so the overview could only audit without the client. The UI says so ("Löschen können Sie den Eintrag im Gespräch.").
 - The tools import works in the overview's edit form too, through
   `GET /api/overview/entries/<id>/tools?lang=` and `GET /api/overview/entries/<id>/tools/<tool>/text?lang=`.
   Both run the detail route's check first (else 404) and honour the `toolsImport` setting (else

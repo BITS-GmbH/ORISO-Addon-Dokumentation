@@ -39,7 +39,7 @@ export const tr: Catalogue = {
 	manifest: {
 		title: 'Dokümantasyon',
 		description:
-			'Bir vakanın danışmanlığını belgeleyin: konu, tarih, süre, danışmanlık türü ve gözlemler; kişisel ya da danışma merkezinin ekibi için.',
+			'Bir görüşmenin danışmanlığını belgeleyin: konu, tarih, süre, danışmanlık türü ve gözlemler; kişisel ya da danışma merkezinin ekibi için.',
 		statEntries: 'Dokümantasyon kayıtları',
 		statKind: 'Kayıtlar: {kind}'
 	},
@@ -54,9 +54,9 @@ export const tr: Catalogue = {
 	docs: {
 		title: 'Dokümantasyon',
 		newEntry: 'Yeni kayıt',
-		empty: 'Bu vakada henüz dokümantasyon kaydı yok.',
+		empty: 'Bu görüşmede henüz dokümantasyon kaydı yok.',
 		loadError: 'Dokümantasyon yüklenemedi.',
-		openFromCase: 'Lütfen dokümantasyonu bir vakadan açın.',
+		openFromCase: 'Lütfen dokümantasyonu bir görüşmeden açın.',
 		back: 'Tüm kayıtlar',
 		private: 'Kişisel',
 		team: 'Ekip',
@@ -156,11 +156,11 @@ export const tr: Catalogue = {
 	overview: {
 		title: 'Dokümantasyonum',
 		intro:
-			'Görmenize izin verilen tüm vaka kayıtları: kendi kayıtlarınız ve meslektaşlarınızın ekibe açtığı kayıtlar. Yeni kayıtları vakada oluşturursunuz.',
+			'Görmenize izin verilen tüm görüşme kayıtları: kendi kayıtlarınız ve meslektaşlarınızın ekibe açtığı kayıtlar. Yeni kayıtları görüşmede oluşturursunuz.',
 		loadError: 'Genel bakış yüklenemedi.',
 		retry: 'Tekrar dene',
 		empty:
-			'Henüz dokümantasyon kaydı yok. Bir vakada dokümante etmeye başladığınızda kayıtlar burada görünür.',
+			'Henüz dokümantasyon kaydı yok. Bir görüşmede dokümante etmeye başladığınızda kayıtlar burada görünür.',
 		search: 'Konu ve gözlemlerde ara',
 		period: 'Dönem',
 		periods: {
@@ -176,18 +176,18 @@ export const tr: Catalogue = {
 		byClient: 'Danışana göre',
 		chronological: 'Kronolojik',
 		unknownClient: 'Danışan',
-		unknownClientHint: 'Bu vakanın dokümantasyonunu bir kez açtığınızda ad görünür.',
+		unknownClientHint: 'Bu görüşmenin dokümantasyonunu bir kez açtığınızda ad görünür.',
 		entryCount: { one: '{count} kayıt', other: '{count} kayıt' },
 		lastOn: 'en son {date}',
-		openCase: 'Vakadaki dokümantasyonu aç',
+		openCase: 'Görüşmedeki dokümantasyonu aç',
 		showAll: 'Tüm {count} kaydı göster',
 		showLess: 'Daha az göster',
 		shownClients: '{shown} / {total} danışan',
 		truncated: 'Yalnızca en yeni {count} kayıt gösteriliyor. Arama, danışmanlık türü veya dönemle daraltın.',
-		documentInCase: 'Vakada dokümante et',
+		documentInCase: 'Görüşmede dokümante et',
 		back: 'Genel bakışa dön',
-		openInCase: 'Vakada aç',
-		deleteInCase: 'Kaydı vakada silebilirsiniz.',
+		openInCase: 'Görüşmede aç',
+		deleteInCase: 'Kaydı görüşmede silebilirsiniz.',
 		olderHidden: 'Seçilen dönemde kayıt yok. Daha eski kayıtlar filtre tarafından gizleniyor.',
 		showAllPeriods: 'Tümünü göster',
 		notFound: 'Bu kayıt artık yok veya artık sizin için görünür değil.'

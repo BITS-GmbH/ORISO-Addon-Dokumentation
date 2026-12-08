@@ -34,7 +34,7 @@ export const SETTINGS_SCHEMA: SettingsSchema = {
 			type: 'boolean',
 			title: 'Benachrichtigung nach Terminen',
 			description:
-				'Nach einem Termin erhalten Beratende eine ORISO-Benachrichtigung, den Termin zu dokumentieren (je nach ihren Einstellungen auch per E-Mail, ohne Namen der Ratsuchenden). Die Erinnerung im Fall erscheint immer.',
+				'Nach einem Termin erhalten Beratende eine ORISO-Benachrichtigung, den Termin zu dokumentieren (je nach ihren Einstellungen auch per E-Mail, ohne Namen der Ratsuchenden). Die Erinnerung im Gespräch erscheint immer.',
 			default: true
 		}
 	}

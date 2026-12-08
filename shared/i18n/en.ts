@@ -39,7 +39,7 @@ export const en: Complete = {
 	manifest: {
 		title: 'Documentation',
 		description:
-			'Document the counselling of a case: subject, date, duration, type of counselling and observations, private or for the team of the counselling service.',
+			'Document the counselling of a conversation: subject, date, duration, type of counselling and observations, private or for the team of the counselling service.',
 		statEntries: 'Documentation entries',
 		statKind: 'Entries: {kind}'
 	},
@@ -54,9 +54,9 @@ export const en: Complete = {
 	docs: {
 		title: 'Documentation',
 		newEntry: 'New entry',
-		empty: 'No documentation entries in this case yet.',
+		empty: 'No documentation entries in this conversation yet.',
 		loadError: 'The documentation could not be loaded.',
-		openFromCase: 'Please open the documentation from a case.',
+		openFromCase: 'Please open the documentation from a conversation.',
 		back: 'All entries',
 		private: 'Private',
 		team: 'Team',
@@ -156,10 +156,11 @@ export const en: Complete = {
 	overview: {
 		title: 'My documentation',
 		intro:
-			'All entries from your cases that you may see: your own and the entries your colleagues made visible to the team. You create new entries in the case.',
+			'All entries from your conversations that you may see: your own and the entries your colleagues made visible to the team. You create new entries in the conversation.',
 		loadError: 'The overview could not be loaded.',
 		retry: 'Try again',
-		empty: 'No documentation entries yet. As soon as you document in a case, the entries appear here.',
+		empty:
+			'No documentation entries yet. As soon as you document in a conversation, the entries appear here.',
 		search: 'Search subject and observations',
 		period: 'Period',
 		periods: {
@@ -175,19 +176,19 @@ export const en: Complete = {
 		byClient: 'By client',
 		chronological: 'Chronological',
 		unknownClient: 'Client',
-		unknownClientHint: 'The name appears once you open the documentation of this case.',
+		unknownClientHint: 'The name appears once you open the documentation of this conversation.',
 		entryCount: { one: '{count} entry', other: '{count} entries' },
 		lastOn: 'last on {date}',
-		openCase: 'Open documentation in the case',
+		openCase: 'Open documentation in the conversation',
 		showAll: 'Show all {count} entries',
 		showLess: 'Show less',
 		shownClients: '{shown} of {total} clients',
 		truncated:
 			'Only the latest {count} entries are shown. Narrow them down with search, type of counselling or period.',
-		documentInCase: 'Document in the case',
+		documentInCase: 'Document in the conversation',
 		back: 'Back to the overview',
-		openInCase: 'Open in the case',
-		deleteInCase: 'You can delete the entry in the case.',
+		openInCase: 'Open in the conversation',
+		deleteInCase: 'You can delete the entry in the conversation.',
 		olderHidden: 'There are no entries in the selected period. Older entries are hidden by the filter.',
 		showAllPeriods: 'Show all',
 		notFound: 'This entry no longer exists or is no longer visible to you.'

@@ -43,7 +43,7 @@ export const de = {
 	manifest: {
 		title: 'Dokumentation',
 		description:
-			'Beratungsvorgänge eines Falls dokumentieren: Betreff, Datum, Dauer, Beratungsart und Beobachtungen, privat oder für das Team der Beratungsstelle.',
+			'Beratungsvorgänge eines Gesprächs dokumentieren: Betreff, Datum, Dauer, Beratungsart und Beobachtungen, privat oder für das Team der Beratungsstelle.',
 		statEntries: 'Dokumentationseinträge',
 		statKind: 'Einträge: {kind}'
 	},
@@ -58,9 +58,9 @@ export const de = {
 	docs: {
 		title: 'Dokumentation',
 		newEntry: 'Neuer Eintrag',
-		empty: 'Noch keine Dokumentationseinträge in diesem Fall.',
+		empty: 'Noch keine Dokumentationseinträge in diesem Gespräch.',
 		loadError: 'Die Dokumentation konnte nicht geladen werden.',
-		openFromCase: 'Bitte öffnen Sie die Dokumentation aus einem Fall heraus.',
+		openFromCase: 'Bitte öffnen Sie die Dokumentation aus einem Gespräch heraus.',
 		back: 'Alle Einträge',
 		private: 'Privat',
 		team: 'Team',
@@ -161,17 +161,17 @@ export const de = {
 		title: 'Meine Dokumentation',
 		intro: {
 			formal:
-				'Alle Einträge aus Ihren Fällen, die Sie sehen dürfen: Ihre eigenen und die für das Team sichtbaren Einträge Ihrer Kolleg:innen. Neue Einträge legen Sie im Fall an.',
+				'Alle Einträge aus Ihren Gesprächen, die Sie sehen dürfen: Ihre eigenen und die für das Team sichtbaren Einträge Ihrer Kolleg:innen. Neue Einträge legen Sie im Gespräch an.',
 			informal:
-				'Alle Einträge aus deinen Fällen, die du sehen darfst: deine eigenen und die für das Team sichtbaren Einträge deiner Kolleg:innen. Neue Einträge legst du im Fall an.'
+				'Alle Einträge aus deinen Gesprächen, die du sehen darfst: deine eigenen und die für das Team sichtbaren Einträge deiner Kolleg:innen. Neue Einträge legst du im Gespräch an.'
 		},
 		loadError: 'Die Übersicht konnte nicht geladen werden.',
 		retry: 'Erneut versuchen',
 		empty: {
 			formal:
-				'Noch keine Dokumentationseinträge. Sobald Sie in einem Fall dokumentieren, erscheinen die Einträge hier.',
+				'Noch keine Dokumentationseinträge. Sobald Sie in einem Gespräch dokumentieren, erscheinen die Einträge hier.',
 			informal:
-				'Noch keine Dokumentationseinträge. Sobald du in einem Fall dokumentierst, erscheinen die Einträge hier.'
+				'Noch keine Dokumentationseinträge. Sobald du in einem Gespräch dokumentierst, erscheinen die Einträge hier.'
 		},
 		search: 'Betreff und Beobachtungen durchsuchen',
 		period: 'Zeitraum',
@@ -189,12 +189,12 @@ export const de = {
 		chronological: 'Chronologisch',
 		unknownClient: 'Ratsuchende Person',
 		unknownClientHint: {
-			formal: 'Der Name erscheint, sobald Sie die Dokumentation dieses Falls einmal öffnen.',
-			informal: 'Der Name erscheint, sobald du die Dokumentation dieses Falls einmal öffnest.'
+			formal: 'Der Name erscheint, sobald Sie die Dokumentation dieses Gesprächs einmal öffnen.',
+			informal: 'Der Name erscheint, sobald du die Dokumentation dieses Gesprächs einmal öffnest.'
 		},
 		entryCount: { one: '{count} Eintrag', other: '{count} Einträge' },
 		lastOn: 'zuletzt am {date}',
-		openCase: 'Dokumentation im Fall öffnen',
+		openCase: 'Dokumentation im Gespräch öffnen',
 		showAll: 'Alle {count} Einträge anzeigen',
 		showLess: 'Weniger anzeigen',
 		shownClients: '{shown} von {total} Ratsuchenden',
@@ -204,12 +204,12 @@ export const de = {
 			informal:
 				'Es werden nur die neuesten {count} Einträge angezeigt. Grenze die Auswahl mit Suche, Beratungsart oder Zeitraum ein.'
 		},
-		documentInCase: 'Im Fall dokumentieren',
+		documentInCase: 'Im Gespräch dokumentieren',
 		back: 'Zur Übersicht',
-		openInCase: 'Im Fall öffnen',
+		openInCase: 'Im Gespräch öffnen',
 		deleteInCase: {
-			formal: 'Löschen können Sie den Eintrag im Fall.',
-			informal: 'Löschen kannst du den Eintrag im Fall.'
+			formal: 'Löschen können Sie den Eintrag im Gespräch.',
+			informal: 'Löschen kannst du den Eintrag im Gespräch.'
 		},
 		olderHidden:
 			'Im gewählten Zeitraum gibt es keine Einträge. Ältere Einträge sind durch den Filter ausgeblendet.',

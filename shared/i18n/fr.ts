@@ -39,7 +39,7 @@ export const fr: Catalogue = {
 	manifest: {
 		title: 'Documentation',
 		description:
-			'Documenter le suivi d’un dossier : objet, date, durée, type de consultation et observations, en privé ou pour l’équipe du service.',
+			'Documenter le suivi d’une conversation : objet, date, durée, type de consultation et observations, en privé ou pour l’équipe du service.',
 		statEntries: 'Entrées de documentation',
 		statKind: 'Entrées : {kind}'
 	},
@@ -54,9 +54,9 @@ export const fr: Catalogue = {
 	docs: {
 		title: 'Documentation',
 		newEntry: 'Nouvelle entrée',
-		empty: 'Aucune entrée de documentation dans ce dossier pour l’instant.',
+		empty: 'Aucune entrée de documentation dans cette conversation pour l’instant.',
 		loadError: 'La documentation n’a pas pu être chargée.',
-		openFromCase: 'Veuillez ouvrir la documentation depuis un dossier.',
+		openFromCase: 'Veuillez ouvrir la documentation depuis une conversation.',
 		back: 'Toutes les entrées',
 		private: 'Privé',
 		team: 'Équipe',
@@ -156,11 +156,11 @@ export const fr: Catalogue = {
 	overview: {
 		title: 'Ma documentation',
 		intro:
-			"Toutes les entrées de vos dossiers que vous pouvez voir : les vôtres et celles que vos collègues ont rendues visibles pour l'équipe. Les nouvelles entrées se créent dans le dossier.",
+			"Toutes les entrées de vos conversations que vous pouvez voir : les vôtres et celles que vos collègues ont rendues visibles pour l'équipe. Les nouvelles entrées se créent dans la conversation.",
 		loadError: "La vue d'ensemble n'a pas pu être chargée.",
 		retry: 'Réessayer',
 		empty:
-			"Aucune entrée de documentation pour l'instant. Dès que vous documentez dans un dossier, les entrées apparaissent ici.",
+			"Aucune entrée de documentation pour l'instant. Dès que vous documentez dans une conversation, les entrées apparaissent ici.",
 		search: 'Rechercher dans l’objet et les observations',
 		period: 'Période',
 		periods: {
@@ -176,19 +176,19 @@ export const fr: Catalogue = {
 		byClient: 'Par personne conseillée',
 		chronological: 'Chronologique',
 		unknownClient: 'Personne conseillée',
-		unknownClientHint: 'Le nom apparaît dès que vous ouvrez une fois la documentation de ce dossier.',
+		unknownClientHint: 'Le nom apparaît dès que vous ouvrez une fois la documentation de cette conversation.',
 		entryCount: { one: '{count} entrée', many: '{count} entrées', other: '{count} entrées' },
 		lastOn: 'dernière le {date}',
-		openCase: 'Ouvrir la documentation dans le dossier',
+		openCase: 'Ouvrir la documentation dans la conversation',
 		showAll: 'Afficher les {count} entrées',
 		showLess: 'Afficher moins',
 		shownClients: '{shown} sur {total} personnes conseillées',
 		truncated:
 			'Seules les {count} entrées les plus récentes sont affichées. Affinez avec la recherche, le type de conseil ou la période.',
-		documentInCase: 'Documenter dans le dossier',
+		documentInCase: 'Documenter dans la conversation',
 		back: "Retour à la vue d'ensemble",
-		openInCase: 'Ouvrir dans le dossier',
-		deleteInCase: "Vous pouvez supprimer l'entrée dans le dossier.",
+		openInCase: 'Ouvrir dans la conversation',
+		deleteInCase: "Vous pouvez supprimer l'entrée dans la conversation.",
 		olderHidden:
 			'Aucune entrée sur la période choisie. Les entrées plus anciennes sont masquées par le filtre.',
 		showAllPeriods: 'Tout afficher',
