@@ -50,8 +50,8 @@ export const CSS = `
 
 
 .dk-pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.dk-pill--off { background: #fbefe2; color: #8a4b12; }
-.dk-pill--on { background: #e3f3e6; color: #1e6b2b; }
+.dk-pill--off { background: color-mix(in srgb, #c26a1a 16%, var(--dk-surface)); color: color-mix(in srgb, #c26a1a 70%, var(--dk-text)); }
+.dk-pill--on { background: color-mix(in srgb, #2e7d32 16%, var(--dk-surface)); color: color-mix(in srgb, #2e7d32 70%, var(--dk-text)); }
 .dk-pill--shared { background: var(--dk-primary-soft); color: var(--dk-primary); }
 .dk-pill--neutral { background: var(--dk-surface-high); color: var(--dk-muted); }
 .dk-pill--new { background: var(--dk-new-soft); color: var(--dk-new); }
